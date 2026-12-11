@@ -110,12 +110,15 @@ function af_cat_guides() {
         ),
         'radha-krishna' => array(
             'heading' => 'Radha Krishna Wall Art, Canvas Prints & Wall Decor',
-            'title'   => 'Radha Krishna Wall Art & Canvas Prints | Wall Decor USA',
+            'title'   => 'Radha Krishna Wall Decor & Wall Art | Canvas Paintings, Framed',
+            'description' => 'Radha Krishna wall decor for the living room, bedroom or pooja room: canvas paintings and prints, rolled, ready to hang or framed. Shipped across the USA.',
             'intro'   => array(
                 'Bring the divine love of Radha and Krishna into your home with <strong>Radha Krishna wall art</strong> printed on canvas. Choose from moonlit, floral, mandala and modern line-art designs for the living room, bedroom or pooja room, and pick how it arrives: rolled canvas, on stretcher bars ready to hang, or finished in a frame.',
             ),
             'faq_title' => 'Radha Krishna wall decor guide &amp; FAQ',
             'faq' => array(
+                array('Which Radha Krishna wall art suits a living room?',
+                    'For a living room, choose a large 3×4 ft canvas with a strong central scene, such as Radha and Krishna on a swing, under a tree or with a flute, and hang it above the sofa or console with its center about 57 to 60 inches from the floor. Gold and warm tones suit traditional rooms; soft line-art and pastel designs suit modern ones.'),
                 array('Where should I hang a Radha Krishna painting?',
                     'Most families choose the living room, where guests see it first, the bedroom, as a symbol of love between partners, or the pooja room. Hang it at eye level on a wall with space around it, away from direct sunlight. For the bedroom, see our [[post:radha-krishna-painting-bedroom-meaning-placement|Radha Krishna bedroom placement guide]].'),
                 array('Which size Radha Krishna wall art should I choose?',
@@ -193,7 +196,7 @@ function af_cat_guides() {
                 array('Do you deliver across the USA?',
                     'Yes. Every canvas is made to order and delivered across the USA; the delivery cost for your size and address is shown before you pay.'),
             ),
-            'related' => array('living-room' => 'Living room', 'landscapes' => 'Landscapes', 'wildlife' => 'Wildlife',
+            'related' => array('living-room' => 'Living room', 'landscapes' => 'Landscapes', 'wildlife' => 'Wildlife', 'seven-horses' => '7 Horses (Vastu)',
                                'printable-art' => 'Printable art', 'extra-large-canvas-paintings' => 'Extra large canvas', 'diy-floating-frames' => 'Floating frames'),
         ),
         // Never crawled before 29 Oct ("Discovered - currently not indexed"),
@@ -228,12 +231,15 @@ function af_cat_guides() {
         // so the category and the article give the same advice.
         'seven-horses' => array(
             'heading' => 'Seven Horses Painting & 7 Horses Wall Art',
-            'title'   => 'Seven Horses Painting & 7 Horses Wall Art for Vastu | The Art Framer',
+            'title'   => 'Vaastu Seven Horses Canvas Painting with Frame | 7 Horses Wall Art',
+            'description' => 'Vaastu seven horses canvas paintings, framed or ready to hang: 7 running horses wall art in sunrise, ocean and golden designs. Shipped across the USA.',
             'intro'   => array(
                 'A <strong>seven horses painting</strong> is one of the best-loved Vastu artworks: seven horses galloping together stand for speed, strength and success that keeps moving. Our <strong>7 horses wall art</strong> comes in sunrise, ocean, golden and white-horse designs, mostly in a large 3×4 ft size, for the living room or home office. Choose how it arrives: rolled canvas, on stretcher bars ready to hang, or finished in a frame.',
             ),
             'faq_title' => 'Seven horses painting guide &amp; FAQ',
             'faq' => array(
+                array('What does a seven horses painting mean?',
+                    'Seven horses running together stand for speed, strength, progress and success that keeps moving forward. In Vastu the number seven is considered auspicious, and white horses are linked with peace and purity, which is why the painting is hung in homes and offices as a wish for growth.'),
                 array('Where should I hang a seven horses painting as per Vastu?',
                     'Vastu guidance favors the south wall, for success and recognition, in the living room or office, or the east wall, for growth, in a home office or study. Hang it so the horses run into the room, not towards the door, and keep it out of the bedroom and the pooja room. Read more in our [[post:7-horses-painting-vastu-direction|7 horses painting Vastu guide]].'),
                 array('Which size seven horses painting should I choose?',
@@ -272,7 +278,8 @@ function af_cat_guides() {
                     'Yes. Every canvas is made to order and delivered across the USA; the delivery cost for your size and address is shown before you pay.'),
             ),
             'related' => array('hindu-deities' => 'Hindu Gods', 'radha-krishna' => 'Radha Krishna', 'pichwai-art' => 'Pichwai art',
-                               'seven-horses' => '7 Horses (Vastu)', 'lakshmi-ganesha' => 'Lakshmi Ganesh', 'diy-floating-frames' => 'Floating frames'),
+                               'seven-horses' => '7 Horses (Vastu)', 'lakshmi-ganesha' => 'Lakshmi Ganesh', 'sikh-art' => 'Sikh art',
+                               'diy-floating-frames' => 'Floating frames'),
         ),
         'lakshmi-ganesha' => array(
             'heading' => 'Lakshmi Ganesh Paintings & Ganesha Canvas Wall Art',
@@ -298,7 +305,7 @@ function af_cat_guides() {
         ),
         'sikh-art' => array(
             'heading' => 'Sikh Wall Art: Guru Nanak & Golden Temple Paintings',
-            'title'   => 'Sikh Wall Art & Guru Nanak Paintings | Golden Temple Canvas',
+            'title'   => 'Sikh Wall Art & Guru Nanak Wall Art | Golden Temple Canvas Prints',
             'description' => 'Sikh wall art on canvas: Guru Nanak Dev Ji portraits and the Golden Temple in Amritsar by day and at dusk. Rolled, stretched or framed, shipped across the USA.',
             'intro'   => array(
                 'Bring the peace of the Darbar Sahib home with <strong>Sikh wall art</strong> on canvas: portraits of <strong>Guru Nanak Dev Ji</strong>, including a golden aura and a watercolor design, and the <strong>Golden Temple</strong> (Harmandir Sahib, Amritsar) in daylight and at dusk, for the living room or the room where you pray.',
@@ -337,11 +344,13 @@ function af_cat_guides() {
                 array('Do you deliver across the USA?', 'Yes. Every canvas is made to order and delivered across the USA; the delivery cost for your size and address is shown before you pay.'),
             ),
             'related' => array('hindu-deities' => 'Hindu Gods', 'lakshmi-ganesha' => 'Lakshmi Ganesh', 'buddha' => 'Buddha',
-                               'radha-krishna' => 'Radha Krishna', 'lord-rama' => 'Lord Ram', 'diy-floating-frames' => 'Floating frames'),
+                               'radha-krishna' => 'Radha Krishna', 'lord-rama' => 'Lord Ram', 'seven-horses' => '7 Horses (Vastu)',
+                               'diy-floating-frames' => 'Floating frames'),
         ),
         'hindu-deities' => array(
             'heading' => 'Hindu God Paintings & Hindu Wall Art on Canvas',
-            'title'   => 'Hindu God Paintings & Hindu Wall Art | Canvas for Home & Pooja Room',
+            'title'   => 'God Paintings on Canvas | Hindu God Wall Art for Home & Pooja Room',
+            'description' => 'God paintings on canvas: Ganesha, Lakshmi, Shiva, Krishna, Ram, Hanuman and Balaji wall art for the pooja room, entrance or living room. Shipped across the USA.',
             'intro'   => array(
                 'Our largest collection of <strong>Hindu god paintings</strong>: Ganesha, Lakshmi, Shiva, Krishna, Ram and Sita, Hanuman, Vishnu, Murugan, Saraswati, Durga, Balaji and Jagannath, in devotional, Tanjore-style and modern designs. This <strong>Hindu wall art</strong> is made for the pooja room, the entrance and the living room, mostly in a large 3×4 ft size.',
             ),
@@ -359,7 +368,8 @@ function af_cat_guides() {
                 array('Do you deliver across the USA?', 'Yes. Every canvas is made to order and delivered across the USA; the delivery cost for your size and address is shown before you pay.'),
             ),
             'related' => array('radha-krishna' => 'Radha Krishna', 'lakshmi-ganesha' => 'Lakshmi Ganesh', 'lord-shiva' => 'Lord Shiva',
-                               'lord-rama' => 'Lord Ram', 'tirupati-balaji' => 'Tirupati Balaji', 'pichwai-art' => 'Pichwai art'),
+                               'lord-rama' => 'Lord Ram', 'tirupati-balaji' => 'Tirupati Balaji', 'pichwai-art' => 'Pichwai art',
+                               'sikh-art' => 'Sikh art', 'seven-horses' => '7 Horses (Vastu)'),
         ),
         'still-life' => array(
             'heading' => 'Still Life Wall Art: Floral & Vase Canvas Prints',
