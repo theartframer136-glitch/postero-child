@@ -142,7 +142,7 @@ function af_cat_guides() {
             'faq_title' => 'Buddha wall art guide &amp; FAQ',
             'faq' => array(
                 array('Where should I hang Buddha wall art?',
-                    'Living rooms, bedrooms, meditation corners, yoga spaces and home offices all suit a Buddha painting. Many people hang it facing the entrance or in a quiet spot, at or above eye level, and keep it out of bathrooms and laundry areas as a mark of respect.'),
+                    'Living rooms, bedrooms, meditation corners, yoga spaces and home offices all suit a Buddha painting. Many people hang it facing the entrance or in a quiet spot, at or above eye level, and keep it out of bathrooms and laundry areas as a mark of respect. See our [[post:buddha-wall-art-meaning-placement-guide|Buddha wall art meaning and placement guide]].'),
                 array('Which size Buddha canvas should I choose?',
                     'Most designs here are 3×4 ft, a large statement piece for the wall above a sofa, bed or console. For a smaller wall or a meditation nook, open a design to see the other sizes it comes in.'),
                 array('Can I buy a framed Buddha print?',
