@@ -3005,3 +3005,51 @@ body .elementor-cta__title .c-primary {
 .e-con-full.e-flex:has(> .elementor-element:only-child) {
   flex-wrap: nowrap;
 }
+
+/* =====================================================
+   HOMEPAGE TRUST ROW (Shipping / High-Resolution Prints / Premium Frames /
+   100% Secure Payments) — Elementor "Call to Action" widgets, icon left.
+   Owner's screenshot, 12 Dec 2026: the four boxes stacked in one column and
+   each icon sat on top of its text (the "1" of "100%" hidden), which is what
+   the row looks like when Elementor's own layout CSS has not applied yet.
+   Measured in Chrome at 1290/1100px (4 columns) and 900/768px (2 columns):
+   icon 40x40, 15px gap, text beside it. These rules restate exactly that, so
+   the row keeps its shape however the page loads. Phones hide this row and
+   show .features-section instead, so nothing here applies below 768px.
+   ===================================================== */
+@media (min-width: 768px) {
+  body.home .elementor-cta--layout-icon-left .elementor-cta__content-inner {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 15px;
+  }
+  body.home .elementor-cta--layout-icon-left .elementor-cta__icon {
+    flex: 0 0 40px;
+    width: 40px;
+    margin: 0;
+  }
+  body.home .elementor-cta--layout-icon-left .elementor-cta__icon .elementor-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 40px;
+    line-height: 1;
+  }
+  body.home .elementor-cta--layout-icon-left .elementor-cta__icon .elementor-icon svg {
+    width: 40px;
+    height: 40px;
+  }
+  body.home .elementor-cta--layout-icon-left .elementor-content-wrapper {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  body.home :is(.e-con, .e-con-inner):has(> .elementor-cta--layout-icon-left + .elementor-cta--layout-icon-left) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1025px) {
+  body.home :is(.e-con, .e-con-inner):has(> .elementor-cta--layout-icon-left + .elementor-cta--layout-icon-left) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
