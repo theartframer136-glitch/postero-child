@@ -3013,16 +3013,15 @@ body .elementor-cta__title .c-primary {
    each icon sat on top of its text (the "1" of "100%" hidden), which is what
    the row looks like when Elementor's own layout CSS has not applied yet.
    Measured in Chrome at 1290/1100px (4 columns) and 900/768px (2 columns):
-   icon 40x40, 15px gap, text beside it. These rules restate exactly that, so
-   the row keeps its shape however the page loads. Phones hide this row and
+   icon 40x40, text beside it (the theme already spaces them 15px apart, so
+   no gap is added here: a gap doubled it). These rules restate that layout,
+   so the row keeps its shape however the page loads. Phones hide this row and
    show .features-section instead, so nothing here applies below 768px.
    ===================================================== */
 @media (min-width: 768px) {
   body.home .elementor-cta--layout-icon-left .elementor-cta__content-inner {
     display: flex;
     flex-direction: row;
-    align-items: flex-start;
-    gap: 15px;
   }
   body.home .elementor-cta--layout-icon-left .elementor-cta__icon {
     flex: 0 0 40px;
