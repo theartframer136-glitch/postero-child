@@ -192,7 +192,7 @@ function af_cat_guides() {
                 array('Does the canvas come framed?',
                     'You choose on each design: the painting only (rolled canvas in a tube), on wooden stretcher bars with a DIY hanging kit, or stretched and finished in the frame you pick. For a canvas you already own, see our [[cat:diy-floating-frames|floating frames for canvas]].'),
                 array('Which abstract style suits my room?',
-                    'Geometric and teal or blue pieces suit modern living rooms and offices, warm amber and gold abstracts add energy to dining rooms and entryways, and pop-art portraits make a fun statement in a studio, game room or teen bedroom.'),
+                    'Geometric and teal or blue pieces suit modern living rooms and offices, warm amber and gold abstracts add energy to dining rooms and entryways, and pop-art portraits make a fun statement in a studio, game room or teen bedroom. See our [[post:abstract-wall-art-guide|abstract wall art guide]] for styles, colors and sizes.'),
                 array('Do you deliver across the USA?',
                     'Yes. Every canvas is made to order and delivered across the USA; the delivery cost for your size and address is shown before you pay.'),
             ),
