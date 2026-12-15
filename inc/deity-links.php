@@ -177,6 +177,8 @@ add_action('woocommerce_archive_description', function () {
         $is_shop = function_exists('is_shop') && is_shop();
         $is_cat  = function_exists('is_product_category') && is_product_category();
         if (!$is_shop && !$is_cat) return;
+        // A category with products prints the rows below the grid instead (inc/category-guides.php).
+        if ($is_cat && function_exists('af_cat_info_at_bottom') && af_cat_info_at_bottom()) return;
         $term = $is_cat ? get_queried_object() : null;
         af_deity_links_print(($term && isset($term->term_id)) ? (int) $term->term_id : 0);
     } catch (\Throwable $e) {

@@ -453,11 +453,57 @@ add_filter('rank_math/frontend/title', function ($title) {
     }
 }, 20);
 
-// After the H1 (5) and WooCommerce's own one-line description (10).
+/**
+ * Category pages show only their H1 above the products; the one-line
+ * category description, this guide (intro, FAQ, related links) and the
+ * "Shop by Deity & Vastu" / "Shop Canvas & Frames" rows are printed BELOW the
+ * product grid and its pagination (owner asked, 15 Dec 2026). Still rendered
+ * on the server, so search engines read the same text as before.
+ *
+ * Postero's archive-product.php fires woocommerce_after_shop_loop after the
+ * grid (pagination at 10, the "You may also like" row at 30), so the block
+ * goes there at 40. A category with no products never fires that hook, so it
+ * keeps everything at the top as before.
+ */
+function af_cat_info_at_bottom() {
+    try {
+        return function_exists('is_product_category') && is_product_category()
+            && function_exists('woocommerce_products_will_display') && woocommerce_products_will_display();
+    } catch (\Throwable $e) {
+        return false;
+    }
+}
+
+add_action('wp', function () {
+    if (af_cat_info_at_bottom()) remove_action('woocommerce_archive_description', 'woocommerce_taxonomy_archive_description', 10);
+});
+
+add_action('woocommerce_after_shop_loop', function () {
+    try {
+        if (!af_cat_info_at_bottom()) return;
+        $term = get_queried_object();
+        echo '<style id="af-cat-bottom">.af-cat-bottom{clear:both;margin:40px 0 10px;padding-top:28px;border-top:1px solid #e6e0d4}'
+           . '.af-cat-bottom .term-description{max-width:900px;margin:0 0 10px;line-height:1.6}</style>'
+           . '<div class="af-cat-bottom">';
+        if (function_exists('woocommerce_taxonomy_archive_description')) woocommerce_taxonomy_archive_description();
+        echo af_cat_guide_html();
+        if (function_exists('af_deity_links_print')) af_deity_links_print(($term && isset($term->term_id)) ? (int) $term->term_id : 0);
+        echo '</div>';
+    } catch (\Throwable $e) {
+    }
+}, 40);
+
+// After the H1 (5) and WooCommerce's own one-line description (10), on a
+// category that has no products to show (see af_cat_info_at_bottom()).
 add_action('woocommerce_archive_description', function () {
+    if (af_cat_info_at_bottom()) return;
+    echo af_cat_guide_html();
+}, 12);
+
+function af_cat_guide_html() {
     try {
         $g = af_cat_guide_current();
-        if (!$g) return;
+        if (!$g) return '';
         $intro = '';
         foreach ($g['intro'] as $p) $intro .= '<p>' . wp_kses_post(af_cat_guide_text($p)) . '</p>';
         $qa = '';
@@ -467,7 +513,7 @@ add_action('woocommerce_archive_description', function () {
             $u = af_cat_guide_term_url($slug);
             if ($u !== '') $rel .= '<li><a href="' . esc_url($u) . '">' . esc_html($label) . '</a></li>';
         }
-        echo '<style id="af-cat-guide">.af-cat-guide{margin:6px 0 22px;max-width:900px}.af-cat-guide>p{margin:0 0 10px;line-height:1.6}'
+        return '<style id="af-cat-guide">.af-cat-guide{margin:6px 0 22px;max-width:900px}.af-cat-guide>p{margin:0 0 10px;line-height:1.6}'
            . '.af-cat-guide details{border:1px solid #e6e0d4;border-radius:10px;background:#faf8f3;padding:4px 16px;margin:12px 0}'
            . '.af-cat-guide summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px;display:flex;align-items:center}'
            . '.af-cat-guide h3{font-size:16px;margin:14px 0 4px}.af-cat-guide details p{margin:0 0 8px;line-height:1.6}'
@@ -479,8 +525,9 @@ add_action('woocommerce_archive_description', function () {
            . ($rel !== '' ? '<ul aria-label="Related">' . $rel . '</ul>' : '')
            . '</div>';
     } catch (\Throwable $e) {
+        return '';
     }
-}, 12);
+}
 
 add_action('wp_head', function () {
     try {
