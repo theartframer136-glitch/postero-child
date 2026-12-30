@@ -122,6 +122,16 @@ function af_a12_page_id_links($html, $home, $resolve) {
     }, $html);
 }
 
+/** The header's email address opened the About page: a link that shows an address writes to it. */
+function af_a12_email_links($html) {
+    $re = '~<a\b[^>]*\bhref=(["\'])https?://[^"\']*\1[^>]*>(?:(?!</a>).)*?</a>~is';
+    return preg_replace_callback($re, function ($m) {
+        $text = trim(strip_tags(preg_replace('~<(svg|style|script)\b.*?</\1>~is', '', $m[0])));
+        if (!preg_match('~^[\w.+-]+@[\w-]+(?:\.[\w-]+)+$~', $text)) return $m[0];
+        return preg_replace('~\bhref=(["\'])[^"\']*\1~i', 'href="mailto:' . $text . '"', $m[0], 1);
+    }, $html);
+}
+
 function af_a12_page_url($id) {
     return get_post_type($id) === 'page' && get_post_status($id) === 'publish' ? (string) get_permalink($id) : '';
 }
@@ -184,6 +194,7 @@ function af_a12_filter_page($html) {
         if (is_string($out) && strpos($out, '?page_id=') !== false) {
             $out = af_a12_page_id_links($out, home_url(), 'af_a12_page_url');
         }
+        if (is_string($out) && strpos($out, 'elementor-icon-list-text') !== false) $out = af_a12_email_links($out);
         if (is_string($out) && strpos($out, '1798b94') !== false) {
             $out = af_a12_button_link($out, '1798b94', af_a12_category_url('corporate-printing'));
         }

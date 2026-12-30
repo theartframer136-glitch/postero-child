@@ -153,7 +153,22 @@ function af_hero_css() {
         . 'html body .elementor-element.elementor-element-810fb7a{display:none!important}}'
         . '@media (max-width:768px){html body .elementor-element.elementor-element-810fb7a{min-height:0!important}'
         . 'html body .elementor-element.elementor-element-0971963{width:100vw!important;max-width:100vw!important;margin-left:calc(50% - 50vw)!important}'
-        . 'html body .elementor-element-0971963 .swiper-slide{width:100vw!important;min-width:100vw!important;height:216.43vw!important}}';
+        . 'html body .elementor-element-0971963 .swiper-slide{width:100vw!important;min-width:100vw!important;height:216.43vw!important}}'
+        . af_hero_arrows_css();
+}
+
+/**
+ * The arrows beside the words, not on them (30 Dec 2026). They were 70px wide
+ * pills halfway down, over the headline of three phone slides and the text of
+ * most desktop ones. Small and round they fit in the margin; on phones they sit
+ * at 40%, the one height where none of the six pictures has any words.
+ */
+function af_hero_arrows_css() {
+    $d = 'html body .elementor-element-80f8de4 .elementor-swiper-button';
+    $p = 'html body .elementor-element-0971963 .elementor-swiper-button';
+    return "$d,$p{width:32px!important;height:32px!important;min-width:0!important;padding:0!important;border-radius:50%!important;display:flex!important;align-items:center;justify-content:center}"
+        . "$d-prev,$p-prev{left:4px!important}$d-next,$p-next{right:4px!important}"
+        . "@media (max-width:768px){{$p}{width:44px!important;height:44px!important;top:40%!important}$p-next{right:10px!important}}";
 }
 
 /** Elementor changes slideshow at 880px; af_hero_css moves that to 768px, so the preload follows. */

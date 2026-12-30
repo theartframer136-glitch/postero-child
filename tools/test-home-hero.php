@@ -60,5 +60,10 @@ same('already there: unchanged', af_hero_ticker_up('<header id="masthead">h</hea
 same('no strip: unchanged', af_hero_ticker_up('<header id="masthead">h</header><main>m</main>'), '<header id="masthead">h</header><main>m</main>');
 same('no header: unchanged', af_hero_ticker_up('<main>m</main>' . $strip . $js), '<main>m</main>' . $strip . $js);
 
+// the arrows: both slideshows, and brackets that close
+$css = af_hero_arrows_css();
+same('arrows: brackets close', substr_count($css, '{'), substr_count($css, '}'));
+same('arrows: both slideshows', array(strpos($css, '80f8de4') !== false, strpos($css, '0971963') !== false), array(true, true));
+
 echo "\n$pass passed, $fail failed\n";
 exit($fail ? 1 : 0);

@@ -62,5 +62,10 @@ same('heading + archives', af_a12_is_archives_block('<!-- wp:group --><div><!-- 
 same('categories stay', af_a12_is_archives_block('<!-- wp:group --><!-- wp:categories /--><!-- /wp:group -->'), false);
 same('a block that also holds something else stays', af_a12_is_archives_block('<!-- wp:archives /--><!-- wp:search /-->'), false);
 
+// an email address links to itself, everything else is left alone
+same('the header address opened the About page', af_a12_email_links('<a href="https://x.us/about/"><span class="i"><svg><path/></svg></span><span>shop@x.us</span></a>'), '<a href="mailto:shop@x.us"><span class="i"><svg><path/></svg></span><span>shop@x.us</span></a>');
+same('a link with other words stays', af_a12_email_links('<a href="https://x.us/about/">Write to shop@x.us</a>'), '<a href="https://x.us/about/">Write to shop@x.us</a>');
+same('mailto and tel stay', af_a12_email_links('<a href="mailto:a@x.us">a@x.us</a><a href="tel:+1">+1</a>'), '<a href="mailto:a@x.us">a@x.us</a><a href="tel:+1">+1</a>');
+
 printf("\n%d passed, %d failed\n", $pass, $fail);
 exit($fail ? 1 : 0);
