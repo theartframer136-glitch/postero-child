@@ -33,6 +33,12 @@
  *
  *   6. NO ARCHIVES LIST IN THE BLOG SIDEBAR. Date archives are switched off, so
  *      each month in it only led to the home page.
+ *
+ *   7. PRODUCT PICTURES SAY WHAT THEY SHOW. The home page's product rows are
+ *      printed with no alt text, so Google and screen readers got a link with
+ *      nothing in it. The picture takes the name the card gives the product;
+ *      the second one, shown on hover, is marked as decoration, so the name is
+ *      not read out twice.
  */
 if (!defined('ABSPATH')) exit;
 
@@ -139,6 +145,32 @@ add_filter('widget_display_callback', function ($instance, $widget = null) {
     return af_a12_is_archives_block(isset($instance['content']) ? $instance['content'] : '') ? false : $instance;
 }, 10, 2);
 
+/* ---------------------------------------------------- 7. picture alt text */
+
+/** "Golden Faces Canvas Wall Art 3x4 Feet – Floating Frame – Premium…" => "Golden Faces Canvas Wall Art 3x4 Feet" */
+function af_a12_short_name($title) {
+    $t = trim(preg_replace('~\s+~u', ' ', html_entity_decode(strip_tags($title), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+    $first = trim(preg_split('~\s\|\s|\s[–—]\s(?=Floating Frame|Premium)~u', $t)[0]);
+    return $first !== '' ? $first : $t;
+}
+
+function af_a12_picture_alts($html) {
+    // the name each product link carries as text, in the card's title
+    if (!preg_match_all('~class="(?:trending-title|product-title)"[^>]*>\s*<a\b[^>]*\bhref="([^"]+)"[^>]*>([^<]+)</a>~', $html, $m, PREG_SET_ORDER)) return $html;
+    $names = array();
+    foreach ($m as $t) if (!isset($names[$t[1]])) $names[$t[1]] = af_a12_short_name($t[2]);
+    return preg_replace_callback('~(<a\b[^>]*\bhref="([^"]+)"[^>]*>\s*)((?:<img\b[^>]*>\s*)+)(?=</a>)~', function ($a) use ($names) {
+        $name = $names[$a[2]] ?? '';
+        if ($name === '') return $a[0];
+        $n = 0;
+        return $a[1] . preg_replace_callback('~<img\b[^>]*>~', function ($i) use ($name, &$n) {
+            $first = $n++ === 0;
+            if (preg_match('~\salt\s*=~i', $i[0])) return $i[0];
+            return '<img alt="' . ($first ? htmlspecialchars($name, ENT_QUOTES, 'UTF-8') : '') . '"' . substr($i[0], 4);
+        }, $a[3]);
+    }, $html);
+}
+
 /* ------------------------------------------------------- the page */
 
 function af_a12_filter_page($html) {
@@ -157,6 +189,9 @@ function af_a12_filter_page($html) {
         }
         if (is_string($out) && strpos($out, '11d09ec') !== false) {
             $out = af_a12_button_link($out, '11d09ec', (string) wc_get_page_permalink('shop'));
+        }
+        if (is_string($out) && (strpos($out, 'trending-title') !== false || strpos($out, 'new-product-card') !== false)) {
+            $out = af_a12_picture_alts($out);
         }
         return is_string($out) && $out !== '' ? $out : $html;
     } catch (\Throwable $e) {

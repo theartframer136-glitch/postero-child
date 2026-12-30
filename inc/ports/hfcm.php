@@ -6,9 +6,8 @@
  * #1 "Google Analytics", the GA4 tag G-F3PB80TT6Y, in the head of every page
  * on every device. Printed exactly as the plugin printed it (its comment
  * markers, the snippet as stored with Windows line endings, in wp_head, not
- * in feeds), and, like it, outside the cookie-consent gate that
- * inc/analytics.php applies to the theme's own analytics: what visitors'
- * browsers receive does not change.
+ * in feeds). Since 30 Dec 2026 it waits until the visitor allows Analytics:
+ * see af_tracking_waits() in inc/cookie-consent.php.
  *
  * Only while the plugin is off.
  */
@@ -28,10 +27,16 @@ add_action('wp_head', function () {
     // nowhere.
     $bot = function_exists('af_bot_signal_js') ? af_bot_signal_js()
          : 'navigator.webdriver||(screen.width==800&&screen.height==600)||(screen.width==1280&&screen.height==1200)';
+    // Google Consent Mode v2: Analytics allowed but Marketing not means no ad
+    // cookies, and a later change of mind is passed on.
+    $waits = function_exists('af_tracking_waits') && af_tracking_waits();
+    $mode = $waits ? "var afm=function(c){var a=c.marketing?'granted':'denied';return{analytics_storage:c.analytics?'granted':'denied',ad_storage:a,ad_user_data:a,ad_personalization:a}};"
+        . "gtag('consent','default',afm(afc));document.addEventListener('af-consent',function(e){gtag('consent','update',afm(e.detail))});" : '';
+    $js = 'window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dataLayer.push(arguments);};' . $mode
+        . 'if(!(' . $bot . ')){var afg=document.createElement("script");afg.async=true;afg.src="https://www.googletagmanager.com/gtag/js?id=G-F3PB80TT6Y";document.head.appendChild(afg);'
+        . "gtag('js',new Date());gtag('config','G-F3PB80TT6Y');}";
     echo "<!-- HFCM by 99 Robots - Snippet # 1: Google Analytics -->\n"
         . '<!-- Google tag (gtag.js) -->' . "\n"
-        . '<script>window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dataLayer.push(arguments);};'
-        . 'if(!(' . $bot . ')){var afg=document.createElement("script");afg.async=true;afg.src="https://www.googletagmanager.com/gtag/js?id=G-F3PB80TT6Y";document.head.appendChild(afg);'
-        . "gtag('js',new Date());gtag('config','G-F3PB80TT6Y');}</script>"
+        . '<script>' . ($waits ? af_when_allowed('analytics', $js) : $js) . '</script>'
         . "\n<!-- /end HFCM by 99 Robots -->\n";
 });

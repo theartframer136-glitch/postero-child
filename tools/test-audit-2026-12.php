@@ -36,6 +36,15 @@ $rev = '<a class="digital-download-btn" href="https://x.us/product/vinyl-banner/
 same('attribute order does not matter', af_a12_drop_digital_buttons($rev, $fn), '');
 same('a page without either is returned as it came', af_a12_filter_page('<p>x</p>'), '<p>x</p>');
 
+echo "\n=== picture alt text ===\n";
+$card = function ($in, $t = 'Sun &amp; Moon Wall Art 3&#215;4 Feet – Floating Frame – Premium') { return '<a href="https://x.us/product/sun/">' . $in . '</a><h3 class="trending-title"> <a href="https://x.us/product/sun/"> ' . $t . '</a></h3>'; };
+same('the name on the first, decoration on the second', af_a12_picture_alts($card('<img class="main-img" src="a.jpg"><img class="hover-img" src="b.jpg">')),
+    $card('<img alt="Sun &amp; Moon Wall Art 3×4 Feet" class="main-img" src="a.jpg"><img alt="" class="hover-img" src="b.jpg">'));
+same('an alt already there is kept', af_a12_picture_alts($card('<img alt="Mine" src="a.jpg">')), $card('<img alt="Mine" src="a.jpg">'));
+same('a quote in the name cannot break out', af_a12_picture_alts($card('<img src="a.jpg">', '24&quot; Sun')), $card('<img alt="24&quot; Sun" src="a.jpg">', '24&quot; Sun'));
+$else = '<a href="https://x.us/product/moon/"><img src="a.jpg"></a>';
+same('a product with no title on the page is left', af_a12_picture_alts($card('') . $else), $card('') . $else);
+
 echo "\n=== links ===\n";
 $b = function ($a) { return '<div class="elementor-element" data-id="1798b94" data-widget_type="button.default">' . "\n\t<div class=\"elementor-widget-container\">\n<a " . $a . '><span>More like this</span></a></div></div><a href="/next/">n</a>'; };
 same('the button goes to the category, in the same tab',
