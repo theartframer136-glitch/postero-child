@@ -8346,8 +8346,10 @@ add_action('wp_head', function(){
 
 // ── 12b. Clearance countdown timer ───────────────────────────
 // Attaches a live countdown under the "Stock Clearance Sale" heading.
-// End time: option 'af_clearance_end' ("YYYY-MM-DD HH:MM", site timezone) if
-// set and in the future; otherwise rolls to next Sunday 23:59:59 each week.
+// End time: option 'af_clearance_end' ("YYYY-MM-DD HH:MM", site timezone).
+// Without one, or once it has passed, there is no countdown: it used to roll on
+// to the next Sunday every week, a deadline that never came, under "Limited
+// stock" on goods made to order (audit report of 29 Dec 2026, false urgency).
 add_action('wp_footer', function() {
     if (!is_front_page()) return;
 
@@ -8359,11 +8361,7 @@ add_action('wp_footer', function() {
         $try = date_create($opt, $tz);
         if ($try && $try > $now) $end = $try;
     }
-    if (!$end) {
-        $end = new DateTime('now', $tz);
-        $end->modify('sunday this week')->setTime(23, 59, 59);
-        if ($end <= $now) $end->modify('+7 days');
-    }
+    if (!$end) return;
     $end_ms = $end->getTimestamp() * 1000;
     ?>
 <style>
@@ -8373,7 +8371,6 @@ add_action('wp_footer', function() {
 .af-cd-unit{min-width:56px;background:#1a1a1a;color:#fff;border-radius:10px;padding:7px 8px 6px;text-align:center;border:2px solid #c9a84c;}
 .af-cd-num{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;}
 .af-cd-word{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.09em;color:#c9a84c;margin-top:2px;}
-.af-cd-note{font-size:12.5px;color:#8a6d1f;font-weight:600;}
 @media(max-width:480px){.af-cd-unit{min-width:48px;padding:6px 6px 5px;}.af-cd-num{font-size:17px;}}
 </style>
 <div class="af-cd-bar" id="afCdBar" style="display:none;" data-end="<?php echo esc_attr($end_ms); ?>">
@@ -8384,7 +8381,6 @@ add_action('wp_footer', function() {
     <span class="af-cd-unit"><span class="af-cd-num" data-u="m">0</span><span class="af-cd-word">Mins</span></span>
     <span class="af-cd-unit"><span class="af-cd-num" data-u="s">0</span><span class="af-cd-word">Secs</span></span>
   </span>
-  <span class="af-cd-note">Limited stock &mdash; while supplies last</span>
 </div>
 <script>
 (function(){
@@ -8408,7 +8404,7 @@ add_action('wp_footer', function() {
   function pad(n){ return n < 10 ? '0' + n : '' + n; }
   function tick(){
     var left = end - Date.now();
-    if (left <= 0) { end += 7 * 86400000; left = end - Date.now(); } // roll weekly
+    if (left <= 0) { bar.remove(); clearInterval(timer); return; } // over is over
     var d = Math.floor(left / 86400000),
         h = Math.floor(left % 86400000 / 3600000),
         m = Math.floor(left % 3600000 / 60000),
@@ -8418,7 +8414,7 @@ add_action('wp_footer', function() {
     bar.querySelector('[data-u="m"]').textContent = pad(m);
     bar.querySelector('[data-u="s"]').textContent = pad(s);
   }
-  setInterval(tick, 1000); tick();
+  var timer = setInterval(tick, 1000); tick();
   document.addEventListener('DOMContentLoaded', place);
   window.addEventListener('load', place);
   setTimeout(place, 600); setTimeout(place, 1600);
