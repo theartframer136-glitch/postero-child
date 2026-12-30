@@ -20,6 +20,9 @@
  * are the very same ones the slideshow already uses — same URL, same pixels —
  * only fetched first. Read from Elementor's own data, so a banner the owner
  * changes in the editor is followed without touching this file.
+ *
+ * Its size is set in <head> too (af_hero_css, 30 Dec 2026, from the audit
+ * report of 29 Dec), so the whole picture shows and nothing moves later.
  */
 if (!defined('ABSPATH')) exit;
 
@@ -127,14 +130,47 @@ function af_hero_preloads() {
     return $done;
 }
 
+/**
+ * The banner's box, sized before its script runs.
+ *
+ * Desktop slideshow (80f8de4): its pictures are 1600x719 with the headline
+ * painted into them, in a box fixed at 743px tall. On any screen narrower than
+ * 1654px that box is taller than the picture's shape, so "cover" cut both
+ * sides off: "Frame Your Moments" read "rame Your Moments". The height now
+ * follows the width; from 1654px up it is 743px as before.
+ *
+ * Phone slideshow (0971963): it sat in a 90px column until a script widened it
+ * seconds later, pushing the page down (layout shift 0.35 of the 0.43
+ * measured at 390px). It is full width from the first paint, 414x896 like its
+ * pictures, and the 926px box around it no longer leaves a white band.
+ *
+ * 769 to 880px, a tablet held upright: that script stops at 768px, so the
+ * phone slideshow stayed a 90px strip, 1300px tall. The desktop one is shown.
+ */
+function af_hero_css() {
+    return '@media (min-width:769px){html body .elementor-element-80f8de4 .swiper-slide{height:min(743px,44.94vw)!important}}'
+        . '@media (min-width:769px) and (max-width:880px){html body .elementor-element.elementor-element-ded3cf9{display:flex!important}'
+        . 'html body .elementor-element.elementor-element-810fb7a{display:none!important}}'
+        . '@media (max-width:768px){html body .elementor-element.elementor-element-810fb7a{min-height:0!important}'
+        . 'html body .elementor-element.elementor-element-0971963{width:100vw!important;max-width:100vw!important;margin-left:calc(50% - 50vw)!important}'
+        . 'html body .elementor-element-0971963 .swiper-slide{width:100vw!important;min-width:100vw!important;height:216.43vw!important}}';
+}
+
+/** Elementor changes slideshow at 880px; af_hero_css moves that to 768px, so the preload follows. */
+function af_hero_split_at_768($media) {
+    return str_replace(array('(max-width: 880px)', '(min-width: 881px)'), array('(max-width: 768px)', '(min-width: 769px)'), $media);
+}
+
 function af_hero_is_home() {
     return !is_admin() && is_front_page() && !is_paged();
 }
 
 add_action('wp_head', function () {
     if (!af_hero_is_home()) return;
+    echo '<style id="af-hero-css">' . af_hero_css() . "</style>\n";
     foreach (af_hero_preloads() as $p) {
-        $media = $p[1] === 'all' ? '' : ' media="' . esc_attr($p[1]) . '"';
+        $m = af_hero_split_at_768($p[1]);
+        $media = $m === 'all' ? '' : ' media="' . esc_attr($m) . '"';
         echo '<link rel="preload" as="image" href="' . esc_url($p[0]) . '" fetchpriority="high"' . $media . ">\n";
     }
 }, 1);
