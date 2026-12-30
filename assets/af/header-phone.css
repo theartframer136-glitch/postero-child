@@ -167,12 +167,13 @@
     justify-content: center !important;
   }
 
-  /* The bar's own proportions. 14px gutters so nothing sits against the glass,
+  /* The bar's own proportions. 12px gutters so nothing sits against the glass,
      a 60px bar, and type that reads at arm's length — the currency was 12px,
      which is this site's floor and looks undersized next to a 40px logo. */
   header#masthead .elementor-element:has(> .mobile_navbar_inline_items) {
-    padding-left: 14px !important;
-    padding-right: 14px !important;
+    /* what header-row.js sets as well: said here too, so the bar has its final
+       height from the first paint and the page below does not move */
+    padding: 6px 12px !important;
     min-height: 60px !important;
   }
   header#masthead .postero-woocs-action-hover,

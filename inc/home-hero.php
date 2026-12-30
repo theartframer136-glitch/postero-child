@@ -186,10 +186,33 @@ function af_hero_drop_img_priority($html) {
     }, $html);
 }
 
+/**
+ * The moving strip of offers (functions.php, af-ticker) is printed in the
+ * footer and its script carries it up under the header, which pushed the whole
+ * page down a few seconds in. It is put there in the page itself; the script
+ * then finds it in place. $html is returned as it came when either end of the
+ * move is not found.
+ */
+function af_hero_ticker_up($html) {
+    // Other attributes may stand before the id: the cache plugin adds its own.
+    $at = function ($tag, $id, $after = 0) use ($html) {
+        return preg_match('~<' . $tag . '\b[^>]*\bid="' . $id . '"~', $html, $m, PREG_OFFSET_CAPTURE, $after) ? $m[0][1] : false;
+    };
+    $from = $at('style', 'af-ticker-css');
+    $to   = $from === false ? false : $at('script', 'af-ticker-js', $from);
+    $head = $at('header', 'masthead');
+    $end  = $head === false ? false : strpos($html, '</header>', $head);
+    if ($to === false || $end === false || $end > $from) return $html;
+    $end += strlen('</header>');
+    return substr($html, 0, $end) . substr($html, $from, $to - $from) . substr($html, $end, $from - $end) . substr($html, $to);
+}
+
 add_action('template_redirect', function () {
     if (!af_hero_is_home() || is_feed() || (defined('REST_REQUEST') && REST_REQUEST)) return;
-    if (!af_hero_preloads()) return;
-    ob_start(function ($html) {
-        return is_string($html) && stripos($html, 'fetchpriority') !== false ? af_hero_drop_img_priority($html) : $html;
+    $banner = (bool) af_hero_preloads();
+    ob_start(function ($html) use ($banner) {
+        if (!is_string($html)) return $html;
+        if ($banner && stripos($html, 'fetchpriority') !== false) $html = af_hero_drop_img_priority($html) ?? $html;
+        return af_hero_ticker_up($html);
     });
 }, -98);

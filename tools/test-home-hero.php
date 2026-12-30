@@ -50,5 +50,15 @@ same('an <img> loses fetchpriority high', af_hero_drop_img_priority('<img fetchp
 same('the banner preload <link> keeps it', af_hero_drop_img_priority('<link rel="preload" as="image" href="b.webp" fetchpriority="high">'), '<link rel="preload" as="image" href="b.webp" fetchpriority="high">');
 same('low priority is left alone', af_hero_drop_img_priority('<img fetchpriority="low" src="a.jpg">'), '<img fetchpriority="low" src="a.jpg">');
 
+echo "\n=== the strip of offers ===\n";
+$strip = '<style id="af-ticker-css">x</style><div id="afTicker">Offers</div>';
+$js = '<script id="af-ticker-js">y</script>';
+same('goes under the header, its script stays', af_hero_ticker_up('<header id="masthead">h</header><main>m</main>' . $strip . $js . '</body>'), '<header id="masthead">h</header>' . $strip . '<main>m</main>' . $js . '</body>');
+$raw = '<script data-x="1" id="af-ticker-js">y</script>';
+same('also with other attributes before the id', af_hero_ticker_up('<header id="masthead">h</header><main>m</main>' . $strip . $raw), '<header id="masthead">h</header>' . $strip . '<main>m</main>' . $raw);
+same('already there: unchanged', af_hero_ticker_up('<header id="masthead">h</header>' . $strip . '<main>m</main>' . $js), '<header id="masthead">h</header>' . $strip . '<main>m</main>' . $js);
+same('no strip: unchanged', af_hero_ticker_up('<header id="masthead">h</header><main>m</main>'), '<header id="masthead">h</header><main>m</main>');
+same('no header: unchanged', af_hero_ticker_up('<main>m</main>' . $strip . $js), '<main>m</main>' . $strip . $js);
+
 echo "\n$pass passed, $fail failed\n";
 exit($fail ? 1 : 0);
