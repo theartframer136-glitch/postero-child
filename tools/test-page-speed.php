@@ -45,5 +45,18 @@ foreach (array("$g?family=Poppins:400", "$g?family=Instrument+Sans|Poppins", "$g
 same("Elementor's own copy is dropped", tag_of('elementor-gf-instrumentsans', 'https://x.us/uploads/elementor/google-fonts/css/instrumentsans.css'), '');
 foreach (array('', '-italic') as $i) same("the font file is there: latin$i", is_file(__DIR__ . "/../assets/fonts/instrument-sans-latin$i.woff2"), true);
 
+echo "\n=== the home page's category tabs ===\n";
+$card = function ($class, $w, $h, $set, $sizes) { return '<img width="' . $w . '" height="' . $h . '" src="a.jpg" class="' . $class . '" srcset="' . $set . '" sizes="' . $sizes . '" loading="lazy" />'; };
+same('a tall picture: card width, nothing above 800px', af_speed_tab_cards($card('main-img', 800, 1040, 'a.jpg 800w, b.jpg 231w, c.jpg 1182w, d.jpg 400w', '(max-width: 800px) 100vw, 800px')),
+    $card('main-img', 800, 1040, 'a.jpg 800w, b.jpg 231w, d.jpg 400w', '(max-width: 767px) 92vw, (max-width: 1199px) 45vw, 360px'));
+$two = $card('main-img', 800, 1040, 'x 1w', 'y') . $card('hover-img', 800, 600, 'a.jpg 800w, b.jpg 1024w, c.jpg 1536w', '(max-width: 800px) 100vw, 800px');
+same('a wide picture: wider by its own shape', af_speed_tab_cards($two),
+    $card('main-img', 800, 1040, 'x 1w', 'y') . $card('hover-img', 800, 600, 'a.jpg 800w, b.jpg 1024w', '(max-width: 767px) 123vw, (max-width: 1199px) 60vw, 480px'));
+$pair = '<div>' . $card('main-img', 9, 9, 'a 1w', 'y') . "\n" . $card('hover-img', 9, 9, 'b 1w', 'y') . '</div>';
+same('a phone is not sent the mouse-over picture', af_speed_tab_cards($pair, true), '<div>' . $card('main-img', 9, 9, 'a 1w', 'y') . "\n</div>");
+same('a computer is', af_speed_tab_cards($pair, false), $pair);
+foreach (array('one size only' => $card('main-img', 800, 1040, 'a.jpg 800w, c.jpg 1182w', '(max-width: 800px) 100vw, 800px'), 'no height' => $card('main-img', 800, 0, 'a.jpg 800w, b.jpg 400w', '100vw'),
+    'another picture' => $card('logo main-imgs', 800, 1040, 'a.jpg 800w, b.jpg 400w', '100vw')) as $n => $x) same("unchanged: $n", af_speed_tab_cards($x), $x);
+
 printf("\n%d passed, %d failed\n", $pass, $fail);
 exit($fail ? 1 : 0);
