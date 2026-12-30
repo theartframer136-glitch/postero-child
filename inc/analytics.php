@@ -158,16 +158,16 @@ add_action('wp_head', function() {
  * Footer Code Manager (inc/ports/hfcm.php) is on every page: send the same
  * ecommerce events to that tag. GA4 had page views and no shop events at all
  * in 90 days (checked 14 Oct) because the block above stays silent without
- * an ID. Printed after the tag (wp_head 10) and, like it, outside the consent
- * gate, so it measures the same visitors the tag already does.
+ * an ID. Printed after the tag (wp_head 10) and, like it, waiting for the
+ * visitor to allow Analytics, so it measures the same visitors the tag does.
  */
 add_action('wp_head', function () {
     if (af_ga4_id() !== '' || af_gtm_id() !== '' || !defined('AF_HFCM_GA4_ID') || is_feed()) return;
     $events = af_ga4_page_events();
-    echo '<script>if(typeof gtag==="function"){';
+    $js = 'if(typeof gtag==="function"){';
     foreach ($events as $e) {
-        echo "gtag('event'," . wp_json_encode($e[0]) . ',' . wp_json_encode($e[1]) . ');';
+        $js .= "gtag('event'," . wp_json_encode($e[0]) . ',' . wp_json_encode($e[1]) . ');';
     }
-    echo "if(window.jQuery){jQuery(document.body).on('added_to_cart',function(){gtag('event','add_to_cart',{currency:" . wp_json_encode(get_woocommerce_currency()) . "});});}"
-       . '}</script>' . "\n";
+    $js .= "if(window.jQuery){jQuery(document.body).on('added_to_cart',function(){gtag('event','add_to_cart',{currency:" . wp_json_encode(get_woocommerce_currency()) . "});});}}";
+    echo '<script>' . (function_exists('af_when_allowed') ? af_when_allowed('analytics', $js) : $js) . '</script>' . "\n";
 }, 11);
