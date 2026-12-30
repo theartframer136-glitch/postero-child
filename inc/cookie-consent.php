@@ -18,6 +18,33 @@ if (!defined('ABSPATH')) exit;
 
 function af_consent_cookie() { return 'af_consent'; }
 
+/**
+ * Google Analytics and the Meta pixel wait for the visitor's choice (audit
+ * report, 29 Dec 2026): the notice above says "only with your permission", and
+ * both loaded before any answer, and after "Necessary only" too.
+ *
+ * This replaces the owner's choice of 16 Oct to load them for everyone. TO GO
+ * BACK TO THAT: define('AF_TRACKING_WAITS', false); in wp-config.php, and clear
+ * the page cache.
+ *
+ * Decided in the browser, never in PHP: pages are cached whole, so PHP would
+ * give one visitor's answer to the next.
+ */
+function af_tracking_waits() { return !defined('AF_TRACKING_WAITS') || AF_TRACKING_WAITS; }
+
+/** $js, to run once 'analytics' or 'marketing' is allowed: now, or when the visitor allows it. */
+function af_when_allowed($category, $js) {
+    return af_tracking_waits() ? 'window.afAllow&&afAllow(' . json_encode($category) . ',function(afc){' . $js . '});' : $js;
+}
+
+add_action('wp_head', function () {
+    if (is_admin() || !af_tracking_waits()) return;
+    echo '<script>window.afAllow=function(k,f){var c=null,m=document.cookie.match(/(?:^|; )' . af_consent_cookie() . '=([^;]*)/);'
+        . 'try{c=m&&JSON.parse(decodeURIComponent(m[1]))}catch(e){}if(c&&c[k]){f(c);return}'
+        . 'var h=function(e){if(e.detail&&e.detail[k]){document.removeEventListener("af-consent",h);f(e.detail)}};'
+        . 'document.addEventListener("af-consent",h)};</script>' . "\n";
+}, 1);
+
 add_action('wp_footer', function() {
     if (is_admin()) return;
     $privacy = get_privacy_policy_url();
@@ -127,6 +154,9 @@ add_action('wp_footer', function() {
           (location.protocol === 'https:' ? '; Secure' : '');
         window.afConsent = c;
         try { document.dispatchEvent(new CustomEvent('af-consent', { detail: c })); } catch(e){}
+        activate(c);
+      }
+      function activate(c){
         // any script shipped as type="text/plain" with data-consent="<category>"
         // is activated the moment its category is allowed
         document.querySelectorAll('script[type="text/plain"][data-consent]').forEach(function(s){
@@ -140,6 +170,8 @@ add_action('wp_footer', function() {
       if (!box) return;
       var have = read();
       window.afConsent = have || { necessary:true, analytics:false, marketing:false };
+      // Allowed on an earlier page: it counts on this one too.
+      if (have) activate(have);
 
       // Wired for everyone, before the early return below, because a visitor
       // who has already answered is exactly the one who needs the panel to
