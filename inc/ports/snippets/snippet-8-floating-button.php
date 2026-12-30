@@ -322,7 +322,7 @@ class="af-toggle-icon">
 
 <div class="af-fixed-panel">
 
-    <a href="#" class="af-panel-btn" id="afGiftBtn" data-title="Get 15% Offer">🎁</a>
+    <a href="#" class="af-panel-btn" id="afGiftBtn" data-title="Our Offer">🎁</a>
 
     <a href="https://theartframer.us/try-on-wall/" 
        class="af-panel-btn" 
@@ -354,7 +354,7 @@ class="af-toggle-icon">
             <div class="af-close" id="afCloseBtn" role="button" tabindex="0" aria-label="Close">✕</div>
 			<h2>Inaugural Offer</h2>
             <h3>Flat 40% OFF</h3>
-			<p>Become a part of our esteemed community. Loved your art? We'd be grateful for an honest review on Google.</p>
+			<p>Become a part of our esteemed community.</p>
             <div class="af-input-group">
                 <input type="email" placeholder="Enter your email">
                 <button>Save More Money</button>				
@@ -395,25 +395,61 @@ document.addEventListener("DOMContentLoaded", function(){
     overlay.addEventListener("click", function(e){ if (e.target === overlay) closeOffer(); });
     document.addEventListener("keydown", function(e){ if (e.key === "Escape" && overlay.classList.contains("active")) closeOffer(); });
 
+    // 30 Dec, audit report: opening by the clock, it covered the banner, and on
+    // a phone the menu if that was open. It now waits until the visitor is
+    // halfway down the page or, with a mouse, on the way out at the top; and it
+    // never opens over a menu, another window or a field being typed in. Its
+    // line asking for a Google review is gone: Google does not allow a reward
+    // and a review to be asked for together.
+    function shown(el){
+        var r = el.getBoundingClientRect(), c = getComputedStyle(el);
+        return r.width > 0 && r.height > 0 && r.right > 0 && r.left < window.innerWidth && c.visibility !== 'hidden' && parseFloat(c.opacity) > 0;
+    }
+    function busy(){
+        var a = document.activeElement;
+        if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+        // The windows stand in the page all the time, hidden: only one that shows counts.
+        return [].some.call(document.querySelectorAll('.hfe-side, .af-fixed-panel.active, [aria-modal="true"]:not(#afOverlay)'), shown);
+    }
+    function openWhenReady(){
+        var since = Date.now();
+        function halfway(){
+            var room = document.documentElement.scrollHeight - window.innerHeight;
+            return room > 0 && window.pageYOffset / room >= 0.5;
+        }
+        function show(){
+            if (consentOpen() || busy()) return;
+            stop();
+            if (!recentlyClosed()) overlay.classList.add("active");
+        }
+        function onScroll(){ if (halfway()) show(); }
+        function onLeave(e){ if (!e.relatedTarget && e.clientY <= 0 && Date.now() - since > 8000) show(); }
+        function stop(){
+            window.removeEventListener("scroll", onScroll);
+            document.removeEventListener("mouseout", onLeave);
+        }
+        window.addEventListener("scroll", onScroll, { passive: true });
+        if (window.matchMedia && matchMedia("(hover: hover)").matches) document.addEventListener("mouseout", onLeave);
+    }
+
     // 23 Oct: a first-time visitor met this full-screen offer and the cookie
     // notice at the same moment, the notice covering 65% of a phone (the
     // customer-journey test). The cookie choice comes first; the offer waits
     // until it has been answered (inc/cookie-consent.php keeps the class
-    // af-ck-open on <html> while the notice is up), then its usual 8 seconds.
+    // af-ck-open on <html> while the notice is up).
     function consentOpen(){ return document.documentElement.classList.contains('af-ck-open'); }
-    function openLater(){ setTimeout(function(){ if (!consentOpen() && !recentlyClosed()) overlay.classList.add("active"); }, 8000); }
     if (!recentlyClosed()) {
         if (!consentOpen()) {
             // The notice is drawn by a script that may run after this one: look
             // again shortly before deciding there is nothing to wait for.
-            setTimeout(function(){ if (consentOpen()) waitForConsent(); else openLater(); }, 600);
+            setTimeout(function(){ if (consentOpen()) waitForConsent(); else openWhenReady(); }, 600);
         } else {
             waitForConsent();
         }
     }
     function waitForConsent(){
         var mo = new MutationObserver(function(){
-            if (!consentOpen()) { mo.disconnect(); openLater(); }
+            if (!consentOpen()) { mo.disconnect(); openWhenReady(); }
         });
         mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     }
