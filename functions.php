@@ -9152,10 +9152,10 @@ add_action('template_redirect', function () {
     ob_start(function ($html) {
         if (stripos($html, '</html>') === false) return $html; // only full pages
 
-        // (1) broken Google Fonts href -> correct one
+        // (1) broken Google Fonts href -> dropped
         $html = preg_replace(
             '#<link\b[^>]*href=["\'](?:https?:)?//fonts\.googleapis\.com/css2\?family=Instrument\+Sans:https?[^"\']*["\'][^>]*/?>#i',
-            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap">',
+            '',   // the font itself comes from this site (inc/page-speed.php)
             $html
         );
 
@@ -9168,11 +9168,14 @@ add_action('template_redirect', function () {
         }, $html);
 
         // (3) below-fold images
+        // The home page's hero is a background picture: after its two logos every
+        // <img> is further down, and two of them are hidden on phones or desktop.
+        $eager = is_front_page() ? 2 : 7;
         $seen = 0;
-        $html = preg_replace_callback('#<img\b[^>]*>#i', function ($m) use (&$seen) {
+        $html = preg_replace_callback('#<img\b[^>]*>#i', function ($m) use (&$seen, $eager) {
             $tag = $m[0];
             $seen++;
-            if ($seen <= 7) return $tag;                                   // logos + hero (LCP)
+            if ($seen <= $eager) return $tag;                              // logos + hero (LCP)
             if (stripos($tag, 'loading=') !== false) return $tag;          // already lazy/eager by choice
             if (stripos($tag, 'data-src') !== false || stripos($tag, 'data-lazy') !== false) return $tag;
             if (stripos($tag, '/revslider/') !== false) return $tag;       // slider's own loader
@@ -9187,19 +9190,12 @@ add_action('template_redirect', function () {
     });
 }, 0);
 
-// 24c-3. PERF: preconnect to the font/icon CDNs the page actually uses —
-// fonts.gstatic.com serves the Instrument Sans woff2 files (see 24c-2),
+// 24c-3. PERF: preconnect to the icon CDN the page actually uses —
 // cdnjs.cloudflare.com serves the chat launcher's Font Awesome. Shaves a
-// DNS+TLS round-trip off each first fetch.
+// DNS+TLS round-trip off its first fetch. (Instrument Sans was linked from
+// Google here until 30 Dec 2026; it now comes from this site, inc/page-speed.php.)
 add_action('wp_head', function () {
-    echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' . "\n";
     echo '<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>' . "\n";
-    // Correct Instrument Sans stylesheet, printed by us because LiteSpeed's
-    // CSS optimizer runs AFTER the 24c-2 buffer (PHP buffers flush
-    // innermost-first) and mangles the original link into an HTTP-400 URL
-    // that the buffer therefore cannot see, let alone repair.
-    // data-no-optimize keeps LiteSpeed's optimizer off this one.
-    echo '<link rel="stylesheet" data-no-optimize="1" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap">' . "\n";
 }, 2);
 
 // 24c-4. AJAX-rendered product cards (Trending Today / More Like This
@@ -13253,7 +13249,7 @@ add_action('template_redirect', function () {
  * invoice / packing-slip generation. Kept in inc/ so this file does
  * not grow another few thousand lines.
  * ================================================================ */
-foreach (array('artcode-book', 'abandoned-cart', 'address-validation', 'fraud-detection', 'documents', 'marketplace', 'shipping', 'shipping-distance', 'quantity-limits', 'csp', 'schema-product', 'page-headings', 'deity-links', 'blog-shop-links', 'category-guides', 'post-faq-schema', 'robots-noindex', 'add-to-cart-links', 'debug-flag', 'jquery-migrate', 'price-filter', 'price-sort', 'placeholder-products', 'product-pictures', 'kit-choices', 'deals-page', 'deals-live', 'gold-foil', 'goldfoil-collection', 'goldfoil-autosync', 'reels', 'pim-r2-pull', 'cookie-consent', 'masonry', 'card-actions', 'orientation-filter', 'blog-hub', 'analytics', 'meta-pixel', 'chatbot', 'sales-count', 'review-enhancements', 'artist-profiles', 'banner-links', 'about-page', 'image-guard', 'fatal-recorder', 'sku', 'goldfoil-promo', 'promo-hide', 'new-arrivals-rule', 'motion-glide', 'carousel-off', 'daily-shuffle', 'search-all', 'demo-guard', 'cache-warm', 'taf-tables', 'audit-fixes', 'corporate-collection', 'home-weight', 'wishlist-guest', 'stretcher-bar-pricing', 'aluminium-frame-pricing', 'duplicate-listings', 'retired-products', 'checkout-fixes', 'corporate-specs', 'corporate-quote', 'category-display', 'turnstile', 'digital-masters', 'digital-account', 'security-hardening', 'markup-fixes', 'card-image-sizes', 'instant-nav', 'home-hero', 'header-weight', 'revslider-trim', 'audit-2026-12', 'release-refresh') as $af_mod) {
+foreach (array('artcode-book', 'abandoned-cart', 'address-validation', 'fraud-detection', 'documents', 'marketplace', 'shipping', 'shipping-distance', 'quantity-limits', 'csp', 'schema-product', 'page-headings', 'deity-links', 'blog-shop-links', 'category-guides', 'post-faq-schema', 'robots-noindex', 'add-to-cart-links', 'debug-flag', 'jquery-migrate', 'price-filter', 'price-sort', 'placeholder-products', 'product-pictures', 'kit-choices', 'deals-page', 'deals-live', 'gold-foil', 'goldfoil-collection', 'goldfoil-autosync', 'reels', 'pim-r2-pull', 'cookie-consent', 'masonry', 'card-actions', 'orientation-filter', 'blog-hub', 'analytics', 'meta-pixel', 'chatbot', 'sales-count', 'review-enhancements', 'artist-profiles', 'banner-links', 'about-page', 'image-guard', 'fatal-recorder', 'sku', 'goldfoil-promo', 'promo-hide', 'new-arrivals-rule', 'motion-glide', 'carousel-off', 'daily-shuffle', 'search-all', 'demo-guard', 'cache-warm', 'taf-tables', 'audit-fixes', 'corporate-collection', 'home-weight', 'wishlist-guest', 'stretcher-bar-pricing', 'aluminium-frame-pricing', 'duplicate-listings', 'retired-products', 'checkout-fixes', 'corporate-specs', 'corporate-quote', 'category-display', 'turnstile', 'digital-masters', 'digital-account', 'security-hardening', 'markup-fixes', 'card-image-sizes', 'instant-nav', 'home-hero', 'header-weight', 'revslider-trim', 'audit-2026-12', 'release-refresh', 'page-speed', 'light-images') as $af_mod) {
     $af_path = get_stylesheet_directory() . '/inc/' . $af_mod . '.php';
     if (file_exists($af_path)) require_once $af_path;
 }

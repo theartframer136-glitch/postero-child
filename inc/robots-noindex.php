@@ -181,12 +181,21 @@ add_filter('rank_math/sitemap/exclude_post_type', function ($exclude, $type = ''
 }, 20, 2);
 
 /**
+ * /shop/ is a page and also the archive of all products, so it stood in both
+ * the page and the product sitemap (audit report, 29 Dec 2026). It stays in the
+ * page sitemap; the product sitemap lists products only.
+ */
+add_filter('rank_math/sitemap/post_type_archive_link', function ($url, $type = '') {
+    return $type === 'product' ? false : $url;
+}, 20, 2);
+
+/**
  * Rank Math caches the sitemap and rebuilds it only when content is saved.
  * A deploy saves nothing, so without this the old sitemap would keep listing
  * these pages. Cleared once per revision. Bump the number to clear it again.
  * The option records which method ran, or that none was available.
  */
-define('AF_NOINDEX_SITEMAP_REV', '4');
+define('AF_NOINDEX_SITEMAP_REV', '5');
 
 add_action('wp_loaded', function () {
     try {
