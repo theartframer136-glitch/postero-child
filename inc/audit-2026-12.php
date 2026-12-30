@@ -23,6 +23,16 @@
  *      button on every product, vinyl banners, stickers and stands included.
  *      It stays on artwork, which is also sold as a file, and goes from
  *      everything else.
+ *
+ *   5. LINKS THAT GO STRAIGHT THERE. The home page's two "More like this"
+ *      buttons: the one under Corporate Signages led to the whole shop (it is
+ *      saved with the theme vendor's demo address), now to Corporate Printing;
+ *      the one under Trending Today led to /Shop, now to /shop/. About, Login
+ *      and Sign Up in the header are saved as ?page_id= addresses, each a
+ *      redirect on every page; they are printed as the page's own address.
+ *
+ *   6. NO ARCHIVES LIST IN THE BLOG SIDEBAR. Date archives are switched off, so
+ *      each month in it only led to the home page.
  */
 if (!defined('ABSPATH')) exit;
 
@@ -83,6 +93,54 @@ function af_a12_not_sold_as_file($slugs) {
     return $out;
 }
 
+/* --------------------------------------------------------- 5. links */
+
+/** Point one Elementor button, found by its element id, at $url in the same tab. */
+function af_a12_button_link($html, $id, $url) {
+    if ((string) $url === '') return $html;
+    $re = '~(\bdata-id=["\']' . preg_quote($id, '~') . '["\'][^>]*>(?:\s|<div\b[^>]*>)*)(<a\b[^>]*>)~i';
+    return preg_replace_callback($re, function ($m) use ($url) {
+        $a = preg_replace('~\s(?:target|rel)=(["\'])[^"\']*\1~i', '', $m[2]);
+        return $m[1] . preg_replace_callback('~\bhref=(["\'])[^"\']*\1~i', function () use ($url) {
+            return 'href="' . esc_url($url) . '"';
+        }, $a, 1);
+    }, $html, 1);
+}
+
+/** Links saved as <this site>/?page_id=N => the page's address, from $resolve(N) ('' = leave it). */
+function af_a12_page_id_links($html, $home, $resolve) {
+    $re = '~(<a\b[^>]*\bhref=)(["\'])(?:' . preg_quote(rtrim((string) $home, '/'), '~') . ')?/?\?page_id=(\d+)\2~i';
+    return preg_replace_callback($re, function ($m) use ($resolve) {
+        $url = (string) call_user_func($resolve, (int) $m[3]);
+        return $url === '' ? $m[0] : $m[1] . $m[2] . esc_url($url) . $m[2];
+    }, $html);
+}
+
+function af_a12_page_url($id) {
+    return get_post_type($id) === 'page' && get_post_status($id) === 'publish' ? (string) get_permalink($id) : '';
+}
+
+function af_a12_category_url($slug) {
+    $url = get_term_link($slug, 'product_cat');
+    return is_wp_error($url) ? '' : (string) $url;
+}
+
+/* ------------------------------------------------ 6. blog archives */
+
+/** A sidebar block that is an Archives list, with or without its heading; nothing else in it. */
+function af_a12_is_archives_block($content) {
+    if (!is_string($content) || strpos($content, '<!-- wp:archives') === false) return false;
+    preg_match_all('~<!-- wp:([a-z0-9/-]+)~i', $content, $m);
+    return !array_diff($m[1], array('archives', 'group', 'heading'));
+}
+add_filter('widget_display_callback', function ($instance, $widget = null) {
+    if (!is_array($instance)) return $instance;
+    if ($widget instanceof WP_Widget && $widget->id_base === 'archives') return false;
+    return af_a12_is_archives_block(isset($instance['content']) ? $instance['content'] : '') ? false : $instance;
+}, 10, 2);
+
+/* ------------------------------------------------------- the page */
+
 function af_a12_filter_page($html) {
     if (!is_string($html) || $html === '') return $html;
     try {
@@ -90,6 +148,15 @@ function af_a12_filter_page($html) {
         if (strpos($out, 'rating-count') !== false) $out = af_a12_drop_zero_counts($out);
         if (is_string($out) && strpos($out, 'digital-download-btn') !== false) {
             $out = af_a12_drop_digital_buttons($out, 'af_a12_not_sold_as_file');
+        }
+        if (is_string($out) && strpos($out, '?page_id=') !== false) {
+            $out = af_a12_page_id_links($out, home_url(), 'af_a12_page_url');
+        }
+        if (is_string($out) && strpos($out, '1798b94') !== false) {
+            $out = af_a12_button_link($out, '1798b94', af_a12_category_url('corporate-printing'));
+        }
+        if (is_string($out) && strpos($out, '11d09ec') !== false) {
+            $out = af_a12_button_link($out, '11d09ec', (string) wc_get_page_permalink('shop'));
         }
         return is_string($out) && $out !== '' ? $out : $html;
     } catch (\Throwable $e) {
