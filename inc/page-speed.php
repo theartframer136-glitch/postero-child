@@ -28,6 +28,11 @@
  *      for italics, fetched only where there are any. Checked: the same letters
  *      and the same line measures as Google's files (SIL Open Font License,
  *      assets/fonts/instrument-sans-OFL.txt).
+ *   6. THE HOME PAGE'S CATEGORY TABS arrive by admin-ajax, each picture marked
+ *      as filling the screen: 16 of them took about 5 MB on a phone, for cards
+ *      276px wide, half of them the mouse-over pictures a phone never shows.
+ *      They now say how wide a card is, offer nothing above 800px (sharp on a
+ *      phone at three pixels per point), and phones are not sent the mouse-over ones.
  */
 if (!defined('ABSPATH')) exit;
 
@@ -109,9 +114,50 @@ add_action('wp_footer', function () {
 
 /* -------------------------------------------------- 3. hover picture */
 
+// Some home page cards fade their main picture out on hover, and a tap counts as
+// one: with no second picture behind it, the main one has to stay.
 add_action('wp_head', function () {
-    echo '<style id="af-touch-cards">@media (hover:none){.product-block .product-img-wrap .product-image.second-image{display:none}}</style>' . "\n";
+    echo '<style id="af-touch-cards">@media (hover:none){.product-block .product-img-wrap .product-image.second-image{display:none!important}'
+        . '.trending-card:hover .main-img{opacity:1!important}}</style>' . "\n";
 }, 99);
+
+/* ------------------------------------------------ 6. category tabs */
+
+/**
+ * The tabs' card pictures, told how wide they are shown. The widths are those
+ * of the page's other rows (af_home_card_sizes, inc/markup-fixes.php). A card
+ * is square and its picture fills it cropped, so a wide picture needs to be
+ * wider than the card by its own shape.
+ *
+ * $phone: leave out the mouse-over pictures. CSS cannot keep them from being
+ * fetched, a script writes "display:block !important" onto each. Decided here in
+ * PHP because this reply is made for one visitor and never kept in a cache.
+ */
+function af_speed_tab_cards($html, $phone = false) {
+    if (!is_string($html) || strpos($html, 'main-img') === false) return $html;
+    if ($phone) $html = preg_replace('~(<img\b[^>]*\bclass="main-img"[^>]*>\s*)<img\b[^>]*\bclass="hover-img"[^>]*>~i', '$1', $html) ?? $html;
+    $out = preg_replace_callback('~<img\b[^>]*\bclass="(?:main|hover)-img"[^>]*>~i', function ($m) {
+        $img = $m[0];
+        if (!preg_match('~\swidth="(\d+)"~', $img, $w) || !preg_match('~\sheight="(\d+)"~', $img, $h) || !(int) $h[1]
+            || !preg_match('~\ssizes="[^"]*100vw[^"]*"~', $img) || !preg_match('~\ssrcset="([^"]*)"~', $img, $set)) return $img;
+        $wide = max(1, (int) $w[1] / (int) $h[1]);
+        $keep = array();
+        foreach (explode(',', $set[1]) as $c) {
+            if (preg_match('~\s(\d+)w\s*$~', $c, $p) && (int) $p[1] <= ceil(800 * $wide)) $keep[] = trim($c);
+        }
+        if (count($keep) < 2) return $img;
+        $sizes = sprintf('(max-width: 767px) %dvw, (max-width: 1199px) %dvw, %dpx', ceil(92 * $wide), ceil(45 * $wide), ceil(360 * $wide));
+        $img = str_replace($set[0], ' srcset="' . implode(', ', $keep) . '"', $img);
+        return preg_replace('~\ssizes="[^"]*"~', ' sizes="' . $sizes . '"', $img, 1);
+    }, $html);
+    return is_string($out) && $out !== '' ? $out : $html;
+}
+foreach (array('wp_ajax_', 'wp_ajax_nopriv_') as $af_speed_p) {
+    add_action($af_speed_p . 'load_products', function () {
+        $phone = wp_is_mobile();
+        ob_start(function ($html) use ($phone) { return af_speed_tab_cards($html, $phone); });
+    }, 0);
+}
 
 /* ------------------------------------------- 4. the same file twice */
 
