@@ -33,6 +33,12 @@ add_action('template_redirect', function() {
         if (!$t) continue;
         $link = get_term_link($t);
         if (is_wp_error($link)) continue;
+        // A category with no products is a dead end: the card leads to where the same thing is, until it has some.
+        if (function_exists('af_term_has_products') && !af_term_has_products($t)) {
+            $else = array('framed-canvases' => '/product-category/digital-canvas-prints/', 'direct-from-artists' => '/artists/');
+            if (!isset($else[$slug])) continue;
+            $link = home_url($else[$slug]);
+        }
         $cats[] = array($def[0] === '�personal' ? '📸' : $def[0], $def[1], $def[2], $link);
     }
 
