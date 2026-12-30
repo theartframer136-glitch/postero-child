@@ -12,19 +12,30 @@ function af_warm_enabled() { global $on; return $on; }
 function af_warm_urls() { return array('https://s/', 'https://s/shop/', 'https://s/c1/'); }
 function home_url($p) { return "https://s$p"; }
 function wc_get_page_id($p) { return array('shop' => 11, 'cart' => 12, 'checkout' => 13, 'myaccount' => 14)[$p]; }
-function get_posts($a) { return $a['post_type'] === 'product' ? range(1000, 1059) : array(75, 11, 12, 13, 14, 20, 21, 22); }
-function get_permalink($i) { return "https://s/?p=$i"; }
+function get_posts($a) {
+    if (!empty($a['tax_query'])) return $a['tax_query'][0]['terms'] === 2 ? range(1000, 1024) : array(1000);   // c2 has 25 products
+    return array('product' => range(1000, 1059), 'page' => array(75, 11, 12, 13, 14, 20, 21), 'post' => array(22))[$a['post_type']];
+}
+function get_terms($a) { return array_map(function ($i) { return (object) array('term_id' => $i); }, $a['taxonomy'] === 'category' ? array(9) : array(1, 2, 3)); }
+function get_term_link($t) { return "https://s/c{$t->term_id}/"; }
+function apply_filters($h, $v) { return $v; }
+function trailingslashit($u) { return rtrim($u, '/') . '/'; }
+function get_permalink($i) { return $i === 11 ? 'https://s/shop/' : "https://s/?p=$i"; }
 function get_stylesheet_directory() { global $DIR; return $DIR; }
 $O['page_on_front'] = 75;
 require __DIR__ . '/../inc/release-refresh.php';
 $ok = 0; $bad = 0; function t($n, $c) { global $ok, $bad; if ($c) { $ok++; } else { $bad++; echo "FAIL $n\n"; } }
 function tick() { global $T, $P, $W; $P = $W = array(); foreach ($T as $f) $f(); }
 tick(); t('first sight of a release only notes it', !$P && !$W);
-tick(); t('home is dropped first', $P[0] === 'https://s/'); t('four entrances and 25 products', count($P) === 29); t('nothing requested yet', !$W);
+tick(); t('home is dropped first', $P[0] === 'https://s/'); t('four renewed and 25 dropped', count($P) === 29); t('nothing requested yet', !$W);
 $first = array_slice($P, 0, 4); $all = $P;
 tick(); t('last tick\'s pages are requested', $W === $first); t('products are never requested', !preg_grep('~p=10\d\d~', $W)); $all = array_merge($all, $P);
-for ($i = 0; $i < 5; $i++) { tick(); $all = array_merge($all, $P); }
-t('everything once, nothing twice', count($all) === count(array_unique($all)) && count($all) === 3 + 3 + 60);
+for ($i = 0; $i < 6; $i++) { tick(); $all = array_merge($all, $P); }
+t('everything once, nothing twice', count($all) === count(array_unique($all)) && count($all) === 3 + 2 + 3 + 1 + 6 + 60);
+t('ordinary pages before the categories', array_slice($all, 0, 4) === array('https://s/', 'https://s/shop/', 'https://s/?p=20', 'https://s/?p=21'));
+t('the smaller categories too', !array_diff(array('https://s/c1/', 'https://s/c2/', 'https://s/c3/', 'https://s/c9/'), $all));
+t('second pages: 60 in the shop, 25 in c2', array_values(preg_grep('~/page/~', $all)) === array('https://s/shop/page/2/', 'https://s/shop/page/3/', 'https://s/shop/page/4/', 'https://s/shop/page/5/', 'https://s/c2/page/2/', 'https://s/c2/page/3/'));
+t('no pages of an address with a question mark', af_rr_paged('https://s/?cat=2', 99, 12) === array());
 t('cart, checkout and account left alone', !array_intersect($all, array('https://s/?p=12', 'https://s/?p=13', 'https://s/?p=14')));
 tick(); t('then quiet', !$P && !$W);
 touch("$DIR/functions.php", time() - 999); clearstatcache(); tick(); tick(); t('a new date on the same file is no release', !$P);
