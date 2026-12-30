@@ -28,16 +28,18 @@ $ok = 0; $bad = 0; function t($n, $c) { global $ok, $bad; if ($c) { $ok++; } els
 function tick() { global $T, $P, $W; $P = $W = array(); foreach ($T as $f) $f(); }
 tick(); t('first sight of a release only notes it', !$P && !$W);
 tick(); t('home is dropped first', $P[0] === 'https://s/'); t('four renewed and 25 dropped', count($P) === 29); t('nothing requested yet', !$W);
-$first = array_slice($P, 0, 4); $all = $P;
-tick(); t('last tick\'s pages are requested', $W === $first); t('products are never requested', !preg_grep('~p=10\d\d~', $W)); $all = array_merge($all, $P);
+$first = array_slice($P, 0, 4); $one = $P; $all = $P;
+tick(); t('the same again on the next tick', !array_diff($one, $P)); t('not requested before the second drop', !$W); $all = array_merge($all, $P);
+tick(); t('then the pages are requested', $W === $first); t('products are never requested', !preg_grep('~p=10\d\d~', $W)); $all = array_merge($all, $P);
 for ($i = 0; $i < 6; $i++) { tick(); $all = array_merge($all, $P); }
-t('everything once, nothing twice', count($all) === count(array_unique($all)) && count($all) === 3 + 2 + 3 + 1 + 6 + 60);
+$n = array_count_values($all); $all = array_keys($n);
+t('everything twice, nothing three times', array_unique(array_values($n)) === array(2) && count($n) === 3 + 2 + 3 + 1 + 6 + 60);
 t('ordinary pages before the categories', array_slice($all, 0, 4) === array('https://s/', 'https://s/shop/', 'https://s/?p=20', 'https://s/?p=21'));
 t('the smaller categories too', !array_diff(array('https://s/c1/', 'https://s/c2/', 'https://s/c3/', 'https://s/c9/'), $all));
 t('second pages: 60 in the shop, 25 in c2', array_values(preg_grep('~/page/~', $all)) === array('https://s/shop/page/2/', 'https://s/shop/page/3/', 'https://s/shop/page/4/', 'https://s/shop/page/5/', 'https://s/c2/page/2/', 'https://s/c2/page/3/'));
 t('no pages of an address with a question mark', af_rr_paged('https://s/?cat=2', 99, 12) === array());
 t('cart, checkout and account left alone', !array_intersect($all, array('https://s/?p=12', 'https://s/?p=13', 'https://s/?p=14')));
-tick(); t('then quiet', !$P && !$W);
+tick(); tick(); t('then quiet', !$P && !$W); $was = $O['af_release_refresh']; tick(); t('and nothing more is stored', $O['af_release_refresh'] === $was);
 touch("$DIR/functions.php", time() - 999); clearstatcache(); tick(); tick(); t('a new date on the same file is no release', !$P);
 file_put_contents("$DIR/inc/x.php", 'b'); tick(); $q = !$P; file_put_contents("$DIR/inc/x.php", 'c'); tick(); t('files still changing: wait', $q && !$P);
 tick(); t('settled: refresh starts again at home', $P && $P[0] === 'https://s/');

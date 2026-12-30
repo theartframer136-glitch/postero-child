@@ -14,10 +14,14 @@
  *      ticks running, so a half-finished pull is never taken for a release and
  *      PHP has restarted by the time pages are rebuilt.
  *   2. Then two queues side by side. Home, shop, the ordinary pages and the
- *      main categories: four a tick, each requested again on the NEXT tick (a
- *      purge sent from cron may only take effect with the next request).
+ *      main categories: four a tick, each requested again on the tick after
+ *      its second drop.
  *      Everything else is only dropped, 25 a tick, and rebuilds when somebody
  *      opens it: smaller categories, articles, second pages, products.
+ *
+ * Every address is dropped on two ticks running. Of the refresh of 30 Dec 2026
+ * one whole tick was lost, 4 pages and the 25 products with them: a purge sent
+ * from cron waits for the next request to carry it, and that can fail.
  *
  * The first version took its categories from af_warm_urls(), which is a short
  * list on purpose: 34 smaller categories and every /page/2/ kept their old copy.
@@ -45,12 +49,13 @@ function af_rr_stamp($dir) {
  * One tick, as a plain function of what was stored.
  *
  * $state: seen (last hash), done (hash refreshed), main and rest (what is
- *         left), warm (dropped last tick, to be requested now).
+ *         left), again (dropped once, last tick), warm (dropped twice, to be
+ *         requested now).
  * $build: returns array(main, rest), called once per release.
  * Returns array(new state, addresses or ids to drop, addresses to request).
  */
 function af_rr_step($state, $stamp, $build) {
-    $s = array_merge(array('seen' => '', 'done' => '', 'main' => array(), 'rest' => array(), 'warm' => array()), is_array($state) ? $state : array());
+    $s = array_merge(array('seen' => '', 'done' => '', 'main' => array(), 'rest' => array(), 'again' => array(array(), array()), 'warm' => array()), is_array($state) ? $state : array());
     $warm = $s['warm'];
     $s['warm'] = array();
     if ($s['seen'] !== $stamp) {            // new, or still changing: look again next tick
@@ -62,10 +67,11 @@ function af_rr_step($state, $stamp, $build) {
         list($s['main'], $s['rest']) = call_user_func($build);
         $s['done'] = $stamp;
     }
-    $drop = array_splice($s['main'], 0, 4);
-    $s['warm'] = $drop;
-    $rest = array_splice($s['rest'], 0, 25);   // before $s is returned, or the list never gets shorter
-    return array($s, array_merge($drop, $rest), $warm);
+    list($main, $rest) = $s['again'];
+    $s['warm'] = $main;
+    // taken out before $s is returned, or the lists never get shorter
+    $s['again'] = array(array_splice($s['main'], 0, 4), array_splice($s['rest'], 0, 25));
+    return array($s, array_merge($main, $s['again'][0], $rest, $s['again'][1]), $warm);
 }
 
 /** The second and later pages of a list, e.g. /shop/page/2/. */
