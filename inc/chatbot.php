@@ -335,6 +335,8 @@ add_action('admin_menu', function() {
 // ── the widget ───────────────────────────────────────────────────────
 add_action('wp_footer', function() {
     if (is_admin()) return;
+    // WhatsApp is the one floating contact button (inc/contact-button.php).
+    if (function_exists('af_contact_button') && af_contact_button() !== 'chat') return;
     $contact = af_bot_contact();
     $email   = $contact['email'];
     ?>
