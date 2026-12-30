@@ -103,7 +103,7 @@ add_action('wp_footer', function() {
       <div class="af-revsum">
         <div class="af-revsum-score">
           <strong><?php echo esc_html(number_format($avg, 1)); ?></strong>
-          <span>★★★★★</span>
+          <span><?php $on = max(0, min(5, (int) round($avg))); echo str_repeat('★', $on) . str_repeat('☆', 5 - $on); ?></span>
           <small><?php echo (int) $total; ?> review<?php echo $total === 1 ? '' : 's'; ?></small>
         </div>
         <div class="af-revsum-bars">

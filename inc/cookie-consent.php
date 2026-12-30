@@ -95,6 +95,22 @@ add_action('wp_footer', function() {
       html.af-ck-open #af-chat{opacity:0;pointer-events:none;}
     }
     #af-chat{transition:opacity .2s;}
+    /* 30 Dec 2026 (audit report): 430px tall on a phone, half the screen.
+       1. .af-ck-opts sets display:flex, which beats the hidden attribute, so the
+          three options were open from the start and "Preferences" did nothing.
+       2. The theme's button style (capitals, wide letters, 34px lines, its own
+          padding) reached these buttons and made them 94px tall.
+       3. The home page's round arrow button sat on the text; like the chat
+          launcher, it waits until the notice is answered. */
+    #af-consent [hidden]{display:none !important;}
+    #af-consent .af-ck-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+      padding:8px 14px;font-size:13px;line-height:1.25;letter-spacing:0;text-transform:none;white-space:nowrap;}
+    @media(max-width:600px){
+      #af-consent .af-ck-btn{flex:1 1 auto;padding:8px 10px;}
+      #af-consent .af-ck-opts label{flex-wrap:wrap;gap:2px 8px !important;}
+      #af-consent .af-ck-opts small{flex:1 0 100%;margin-left:0;padding-left:28px;box-sizing:border-box;}
+    }
+    html.af-ck-open #afToggleBtn{visibility:hidden;}
     </style>
     <script>
     (function(){

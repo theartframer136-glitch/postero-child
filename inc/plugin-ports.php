@@ -144,6 +144,9 @@ if (!function_exists('af_ports_restore_order')) {
     }
 }
 
+// English only: read by the 'transposh' and 'language-switcher' ports as they load.
+require_once __DIR__ . '/hindi-off.php';
+
 // port file => the plugin folder it stands in for
 $af_ports = array(
     'code-snippets'     => 'code-snippets',
