@@ -2,9 +2,9 @@
 /**
  * A shorter main menu and top bar (audit report of 29 Dec 2026).
  *
- * OFF until the owner approves it. To turn it on, set AF_SIMPLE_MENU to true
- * below. Until then it shows only at an address ending ?af_menu=new, which is
- * never cached and not for search engines, so it can be tried on the live site.
+ * On since 31 Dec 2026. To go back to the old menu set AF_SIMPLE_MENU to false
+ * below; an address ending ?af_menu=new then still shows this one, never cached
+ * and not for search engines.
  *
  * The menu has 86 links, 30 of them to categories with no products, and the
  * bar above it ten things. This draws six headings instead, for the desktop
@@ -16,7 +16,7 @@
  * in the footer already, the two others and the brochure are added there.
  */
 if (!defined('ABSPATH')) exit;
-if (!defined('AF_SIMPLE_MENU')) define('AF_SIMPLE_MENU', false);
+if (!defined('AF_SIMPLE_MENU')) define('AF_SIMPLE_MENU', true);
 
 /** heading => array(category slug => label); a string is an address of its own. */
 function af_menu_plan() {
@@ -107,17 +107,22 @@ function af_menu_apply($html, $menu, $brochure) {
     $head = substr($html, $from, $to - $from);
     $done = 0;
     foreach (array('~<ul\b[^>]*\bclass="hfe-nav-menu"[^>]*>~' => true, '~<nav\b[^>]*\bclass="main-navigation"[^>]*>\s*<div\b[^>]*>\s*\K<ul\b[^>]*\bclass="menu"[^>]*>~' => false) as $re => $hfe) {
-        if (!preg_match($re, $head, $m, PREG_OFFSET_CAPTURE)) continue;
-        $open = $m[0][1] + strlen($m[0][0]);
-        $end  = af_menu_ul_end($head, $m[0][1]);
-        if ($end === false) continue;
-        $old = substr($head, $open, $end - $open);
-        if (strpos($old, '>Categories<') === false) continue;       // not the main menu
-        // Staff's own link stays. The empty item stops the brochure script adding its link to the bar.
-        $keep = preg_match('~<li\b[^>]*\baf-console-navitem\b.*?</li>~s', $old, $c) ? $c[0] : '';
-        if (!$hfe) $keep .= '<li class="taf-broch-nav" style="display:none" aria-hidden="true"></li>';
-        $head = substr($head, 0, $open) . af_menu_items($menu, $hfe) . $keep . substr($head, $end);
-        $done++;
+        if (!preg_match_all($re, $head, $all, PREG_OFFSET_CAPTURE)) continue;
+        // Every one of them: the header holds a second, never shown copy of the
+        // desktop menu, and it comes first (inc/header-weight.php takes it out
+        // after this). From the last to the first, so the offsets stay right.
+        foreach (array_reverse($all[0]) as $m) {
+            $open = $m[1] + strlen($m[0]);
+            $end  = af_menu_ul_end($head, $m[1]);
+            if ($end === false) continue;
+            $old = substr($head, $open, $end - $open);
+            if (strpos($old, '>Categories<') === false) continue;       // not the main menu
+            // Staff's own link stays. The empty item stops the brochure script adding its link to the bar.
+            $keep = preg_match('~<li\b[^>]*\baf-console-navitem\b.*?</li>~s', $old, $c) ? $c[0] : '';
+            if (!$hfe) $keep .= '<li class="taf-broch-nav" style="display:none" aria-hidden="true"></li>';
+            $head = substr($head, 0, $open) . af_menu_items($menu, $hfe) . $keep . substr($head, $end);
+            $done++;
+        }
     }
     if (!$done) return $html;
     // The phone menu's script marks its last row as a button: capitals, bold, smaller. Drawn like the rows above.
