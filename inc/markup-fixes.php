@@ -230,6 +230,16 @@ function af_mf_logo_srcset($html, $srcset) {
     }, $html);
 }
 
+/** The logo is the shop's name. Its alt was the header template's title, "Header 1 – after login". */
+function af_mf_logo_alt($html, $name) {
+    if (trim((string) $name) === '') return $html;
+    $out = preg_replace_callback('~<img\b[^>]*\bclass\s*=\s*["\'][^"\']*\bhfe-site-logo-img\b[^>]*>~i', function ($m) use ($name) {
+        $tag = preg_replace('~\salt\s*=\s*("[^"]*"|\'[^\']*\')~i', '', $m[0]);
+        return '<img alt="' . esc_attr($name) . '"' . substr($tag, 4);
+    }, $html);
+    return is_string($out) ? $out : $html;
+}
+
 /** Uploads URL => does that file exist on disk. Remembered for the request. */
 function af_mf_upload_exists($url) {
     static $seen = array();
@@ -262,6 +272,7 @@ function af_mf_filter_page($html) {
         }
         if (stripos($html, 'hfe-site-logo-img') !== false || stripos($html, 'custom-logo') !== false) {
             $html = af_mf_logo_srcset($html, 'af_mf_upload_srcset');
+            $html = af_mf_logo_alt($html, wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES));
         }
         $html = af_mf_hidden_h1($html, af_mf_page_title());
     } catch (\Throwable $e) {
@@ -352,6 +363,12 @@ a.digital-download-btn,.new-product-card .product-actions a,
 /* Small glyph buttons (13-16px): a 30px+ square around the same glyph. */
 a.mobile-nav-close,a.site-search-popup-close,button.af-feat-sheet-close,a.instagram-gallery-item__icon{
   padding:8px!important;margin:-8px!important;box-sizing:content-box}
+/* The phone menu's close button was 23px and lay over the first heading's arrow.
+   It gets a row of its own above the menu. */
+.hfe-side .hfe-flyout-content{padding-top:52px !important}
+.hfe-side .hfe-flyout-close{box-sizing:border-box;width:44px !important;height:44px !important;top:4px !important;right:8px !important;
+  margin:0 !important;padding:0 !important;display:flex !important;align-items:center;justify-content:center}
+.hfe-side .hfe-flyout-close svg{position:static !important;width:23px;height:23px;margin:0 !important}
 </style>
     <?php
 }, 99);
@@ -381,11 +398,21 @@ add_action('wp_footer', function () {
     ['a.button-search-popup', function () { return 'Search'; }],
     ['a.header-wishlist', function () { return 'Wishlist'; }],
     ['a.mobile-nav-close, a.site-search-popup-close, button.af-feat-sheet-close, .close-cart-side', function () { return 'Close'; }],
+    ['a.mobile_navbar_menu_dropdown_title', function () { return 'Account'; }],
+    ['.hfe-flyout-close', function (el) { el.setAttribute('role', 'button'); return 'Close menu'; }],
+    ['a.woocommerce-loop-product__link', function (el) { return cardTitle(el) || 'View product'; }],
   ];
   function run(root) {
     root = root || document;
     RULES.forEach(function (r) {
       root.querySelectorAll(r[0]).forEach(function (el) { if (!named(el)) el.setAttribute('aria-label', r[1](el)); });
+    });
+    // The shop cards' empty link over the picture: the title below is the same link,
+    // so the keyboard and screen readers pass it by. A tap or click still works.
+    root.querySelectorAll('li.product a.woocommerce-loop-product__link').forEach(function (a) {
+      if ((a.textContent || '').trim() || a.querySelector('img')) return;
+      var same = [].some.call(a.closest('li.product').querySelectorAll('a[href]'), function (b) { return b !== a && b.href === a.href && b.textContent.trim(); });
+      if (same) { a.setAttribute('tabindex', '-1'); a.setAttribute('aria-hidden', 'true'); }
     });
     // Product pictures linked from homepage cards: the card's title is the alt.
     root.querySelectorAll('.trending-card a img, .new-product-card a img, .product-card a img').forEach(function (img) {
