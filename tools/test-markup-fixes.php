@@ -77,6 +77,10 @@ $logo = '<img class="hfe-site-logo-img elementor-animation-" src="https://x.us/w
 same('the logo gets a srcset and sizes', (bool) preg_match('~^<img srcset="a-300x100.png 300w, a-768x256.png 768w" sizes="[^"]+" class="hfe-site-logo-img~', af_mf_logo_srcset($logo, $set)), true);
 same('no srcset known: unchanged', af_mf_logo_srcset(str_replace('Business-Cards', 'other', $logo), $set), str_replace('Business-Cards', 'other', $logo));
 
+same('the logo is called by the shop\'s name', af_mf_logo_alt('<img src="a.png" class="hfe-site-logo-img x" alt="Header 1 &#8211; after login"/>', 'The Art Framer'), '<img alt="The Art Framer" src="a.png" class="hfe-site-logo-img x"/>');
+same('a logo without an alt gets one', af_mf_logo_alt('<img class="hfe-site-logo-img">', 'A'), '<img alt="A" class="hfe-site-logo-img">');
+same('other pictures keep their alt', af_mf_logo_alt('<img class="y" alt="b">', 'A'), '<img class="y" alt="b">');
+
 echo "\n=== pictures saved under a new name ===\n";
 $disk = array('https://x.us/wp-content/uploads/2026/02/wall-art-care-202604031610-69cf9a2f4de25-1.webp' => 1,
               'https://x.us/wp-content/uploads/2026/02/wall-art-care-202604031610-69cf9a2f4de25-1-1024x572.webp' => 1,
