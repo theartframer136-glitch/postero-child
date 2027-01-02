@@ -18,7 +18,8 @@
  *      its second drop.
  *      Everything else is only dropped, 50 a tick, and rebuilds when somebody
  *      opens it: smaller categories, articles, second pages, products. When
- *      that list is through it runs once more in another order.
+ *      that list is through it runs once more in another order, and pages and
+ *      categories are requested after it.
  *
  * Every address is dropped twice, because a whole tick's purge can be lost: of
  * the refresh of 30 Dec 2026 one was, 4 pages and 25 products. Twice in a row
@@ -54,13 +55,15 @@ function af_rr_stamp($dir) {
  *
  * $state: seen (last hash), done (hash refreshed), main and rest (what is
  *         left), again (of main, dropped once, last tick), warm (dropped
- *         twice, to be requested now).
+ *         twice, to be requested now), pages (what the second round requests),
+ *         later (those of them dropped, waiting to be requested), second
+ *         (how long 'rest' is when the second round starts).
  * $build: returns array(main, rest), called once per release.
  * Returns array(new state, addresses or ids to drop, addresses to request).
  */
 function af_rr_step($state, $stamp, $build) {
-    $s = array_merge(array('seen' => '', 'done' => '', 'main' => array(), 'rest' => array(), 'again' => array(), 'warm' => array()), is_array($state) ? $state : array());
-    $warm = $s['warm'];
+    $s = array_merge(array('seen' => '', 'done' => '', 'main' => array(), 'rest' => array(), 'again' => array(), 'pages' => array(), 'later' => array(), 'second' => 0, 'warm' => array()), is_array($state) ? $state : array());
+    $warm = array_merge($s['warm'], array_splice($s['later'], 0, 2));
     $s['warm'] = array();
     if ($s['seen'] !== $stamp) {            // new, or still changing: look again next tick
         $s['seen'] = $stamp;
@@ -69,7 +72,13 @@ function af_rr_step($state, $stamp, $build) {
     unset($s['products']);                  // the name of 'rest' in the first version
     if ($s['done'] !== $stamp) {
         list($s['main'], $rest) = call_user_func($build);
-        $twice = af_rr_spread(array_merge($rest, array_values(array_filter($s['main'], 'is_int'))));
+        $pages = array_values(array_filter($s['main'], 'is_int'));
+        $twice = af_rr_spread(array_merge($rest, $pages));
+        $s['later'] = array();
+        $s['second'] = count($twice);
+        $s['pages'] = array_merge($pages, array_values(array_filter($rest, function ($u) {
+            return is_string($u) && strpos($u, '/page/') === false;
+        })));
         // Filled up to whole ticks, so the second round never shares one with the first.
         $s['rest']  = array_merge(array_pad($rest, (int) ceil(count($rest) / 50) * 50, ''), $twice);
         $s['again'] = array();
@@ -78,7 +87,12 @@ function af_rr_step($state, $stamp, $build) {
     $main = $s['warm'] = $s['again'];
     // taken out before $s is returned, or the lists never get shorter
     $s['again'] = array_splice($s['main'], 0, 4);
+    $second = count($s['rest']) <= $s['second'];
     $rest = array_filter(array_splice($s['rest'], 0, 50));
+    // The second round drops pages and categories once more, and their next visitor
+    // would wait while the server builds them (seen on 2 Jan 2027). They are
+    // requested here instead, two a tick: this server is slow.
+    if ($second) $s['later'] = array_merge($s['later'], array_values(array_intersect($s['pages'], $rest)));
     return array($s, array_values(array_unique(array_merge($main, $s['again'], $rest), SORT_REGULAR)), $warm);
 }
 

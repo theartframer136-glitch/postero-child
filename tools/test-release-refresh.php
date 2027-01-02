@@ -31,7 +31,15 @@ tick(); t('home is dropped first', $P[0] === 'https://s/'); t('four renewed and 
 $first = array_slice($P, 0, 4); $one = $P; $all = $P;
 tick(); t('the first four again on the next tick', !array_diff($first, $P)); t('not requested before the second drop', !$W); $all = array_merge($all, $P);
 tick(); t('then the pages are requested', $W === $first); t('products are never requested', !preg_grep('~p=10\d\d~', $W)); $all = array_merge($all, $P);
-for ($i = 0; $i < 6; $i++) { tick(); $all = array_merge($all, $P); }
+$late = array(); for ($i = 0; $i < 6; $i++) { tick(); $all = array_merge($all, $P); $late[] = $W; }
+$late = array_merge($late, array_map(function () { global $W; tick(); return $W; }, array(1, 2, 3)));
+t('after the second round pages and categories are requested', !array_diff(array('https://s/?p=20', 'https://s/?p=21', 'https://s/c2/', 'https://s/c3/', 'https://s/c9/'), array_merge(...$late)));
+t('two a tick, and no product or second page', max(array_map('count', array_slice($late, 2))) <= 2 && !preg_grep('~p=10|p=22|/page/~', array_merge(...$late)));
+// Many pages, few products: the second round starts while the first list is still going.
+$st = array(); $dropped = $asked = array(); $many = function () { return array(array_merge(array('h', 's'), range(1, 90)), array_merge(array('c1', 'c2', 'c1/page/2/'), range(500, 560))); };
+for ($i = 0; $i < 90; $i++) { list($st, $d, $w) = af_rr_step($st, 'x', $many); foreach ($d as $x) $dropped[$x] = $i; foreach ($w as $x) $asked[$x] = $i; }
+$lost = array_filter(array_merge(array('h', 's', 'c1', 'c2'), range(1, 90)), function ($x) use ($dropped, $asked) { return !isset($asked[$x]) || $asked[$x] <= $dropped[$x]; });
+t('every page and category is requested after its last drop, overlap or not', !$lost); if ($lost) echo '  ' . implode(' ', $lost) . "\n";
 $n = array_count_values($all); $all = array_keys($n);
 t('everything at least twice', min($n) === 2 && count($n) === 3 + 2 + 3 + 1 + 6 + 60);
 t('only the ordinary pages a third time', array_keys($n, 3) === array('https://s/?p=20', 'https://s/?p=21') && max($n) === 3);
