@@ -3,8 +3,13 @@
    Runs only when the Code Snippets plugin is off; see inc/ports/code-snippets.php. */
 if (!defined('ABSPATH')) exit; // af-ports
 /* =========================================
-   Premium Fixed Panel + Popup
+   Offer Popup
    Home Page Only
+
+   The blue arrow on the right edge and the panel behind it are gone
+   (31 Dec 2026): it lay over the banner's words and the slideshow's arrow.
+   What the panel held is elsewhere: WhatsApp has its own button, Try It on
+   Your Wall is in the menu, Sign Up in the header. The offer opens by itself.
 ========================================= */
 
 add_action('wp_footer', function() {
@@ -13,117 +18,6 @@ add_action('wp_footer', function() {
 ?>
 
 <style>
-
-/* ===============================
-   FIXED PANEL (MEDIUM MINIMAL)
-================================ */
-.af-toggle-btn {
-
-    position: fixed;
-    right: 0;
-    top: 50%;
-
-    transform: translateY(-50%);
-
-    width: 45px;
-    height: 60px;
-
-//     background: linear-gradient(145deg,#c6932f,#1a1a1a);
-    color: #fff;
-
-    border-radius: 12px 0 0 12px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    cursor: pointer;
-    font-size: 20px;
-
-    z-index: 999999;
-
-}
-.af-fixed-panel {
-    position: fixed;
-    right: 0;
-    top: 50%;
-
-    transform: translate(100%, -50%);
-    transition: 0.4s ease;
-
-    background: rgba(255,255,255,0.10);
-    backdrop-filter: blur(10px);
-    padding: 20px 14px;
-    border-radius: 30px 0 0 30px;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.18);
-
-    z-index: 99999;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 18px;
-}
-/* HIDE TOGGLE BUTTON */
-
-.af-toggle-btn.hide {
-
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-
-    transition: 0.3s ease;
-}
-/* PANEL OPEN */
-
-.af-fixed-panel.active {
-    transform: translate(0, -50%);
-}
-
-/* Medium Clean Buttons */
-.af-panel-btn {
-    width: 55px;
-    height: 55px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    font-size: 20px;
-    color: #fff;
-    background: linear-gradient(145deg,#c6932f,#1a1a1a);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
-    transition: all 0.3s ease;
-    position: relative;
-}
-
-/* Soft Hover */
-.af-panel-btn:hover {
-    transform: translateY(-4px) scale(1.04);
-    box-shadow: 0 12px 28px rgba(0,0,0,0.30);
-}
-
-/* Tooltip */
-.af-panel-btn::after {
-    content: attr(data-title);
-    position: absolute;
-    right: 70px;
-    background: #111;
-    color: #fff;
-    padding: 6px 12px;
-    border-radius: 25px;
-    font-size: 13px;
-    opacity: 0;
-    white-space: nowrap;
-    transform: translateX(8px);
-    transition: 0.3s ease;
-    pointer-events: none;
-}
-
-.af-panel-btn:hover::after {
-    opacity: 1;
-    transform: translateX(0);
-}
 
 /* ===============================
    POPUP STYLING
@@ -249,50 +143,11 @@ add_action('wp_footer', function() {
    
     font-size: 12px;
 }
-/* Increase button container size */
-
-#afToggleBtn {
-
-width: 100px !important;
-height: 100px !important;
-
-display: flex;
-
-align-items: center;
-justify-content: center;
-
-}
-
-
-/* Increase image size */
-
-#afToggleBtn img {
-
-width: 90px !important;
-height: 90px !important;
-
-max-width: none !important;
-
-object-fit: contain;
-
-}
 /* ===============================
    MOBILE
 ================================ */
 
 @media(max-width:768px){
-
-    .af-fixed-panel {
-        right: 10px;
-        padding: 18px 12px;
-        gap: 15px;
-    }
-
-    .af-panel-btn {
-        width: 48px;
-        height: 48px;
-        font-size: 18px;
-    }
 
     .af-popup {
         flex-direction: column;
@@ -312,37 +167,6 @@ object-fit: contain;
 }
 
 </style>
-
-<div class="af-toggle-btn" id="afToggleBtn">
-<img src="https://theartframer.us/wp-content/uploads/2026/04/Glossy_3d_blue_arrow_left.png" 
-alt="Gift" 
-class="af-toggle-icon">
-</div>
-<!-- FIXED PANEL -->
-
-<div class="af-fixed-panel">
-
-    <a href="#" class="af-panel-btn" id="afGiftBtn" data-title="Our Offer">🎁</a>
-
-    <a href="https://theartframer.us/try-on-wall/" 
-       class="af-panel-btn" 
-       data-title="Try On Wall">🖼</a>
-
-    <a href="https://wa.me/<?php echo esc_attr(function_exists('af_studio_contact') ? af_studio_contact()['wa'] : '16104707280'); ?>" 
-       target="_blank" 
-       class="af-panel-btn" 
-       data-title="WhatsApp">💬</a>
-
-    <a href="https://theartframer.us/sign-up/" 
-       class="af-panel-btn" 
-       data-title="Sign Up">👤</a>
-
-    <a href="#reviews" 
-       class="af-panel-btn" 
-       data-title="Reviews">⭐</a>
-
-</div>
-
 
 <!-- POPUP -->
 
@@ -369,13 +193,12 @@ document.addEventListener("DOMContentLoaded", function(){
 
     const overlay = document.getElementById("afOverlay");
     const closeBtn = document.getElementById("afCloseBtn");
-    const giftBtn = document.getElementById("afGiftBtn");
 
     // QA, 16 Oct: the offer opened over the whole home page on every visit,
     // before anything else could be tapped, and only the small ✕ closed it,
     // so the header menu button "did nothing" 23 times out of 23. It now
     // waits 8 seconds, stays away for 7 days once closed, and closes on the
-    // backdrop or Esc. The gift button in the side panel still opens it.
+    // backdrop or Esc.
     var KEY = 'af_offer_closed_at', WEEK = 7 * 24 * 3600 * 1000;
     function recentlyClosed(){
         try { return Date.now() - (parseInt(localStorage.getItem(KEY), 10) || 0) < WEEK; } catch (e) { return false; }
@@ -384,11 +207,6 @@ document.addEventListener("DOMContentLoaded", function(){
         overlay.classList.remove("active");
         try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
     }
-
-    giftBtn.addEventListener("click", function(e){
-        e.preventDefault();  
-        overlay.classList.add("active");
-    });
 
     closeBtn.addEventListener("click", closeOffer);
     closeBtn.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); closeOffer(); } });
@@ -409,7 +227,7 @@ document.addEventListener("DOMContentLoaded", function(){
         var a = document.activeElement;
         if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
         // The windows stand in the page all the time, hidden: only one that shows counts.
-        return [].some.call(document.querySelectorAll('.hfe-side, .af-fixed-panel.active, [aria-modal="true"]:not(#afOverlay)'), shown);
+        return [].some.call(document.querySelectorAll('.hfe-side, [aria-modal="true"]:not(#afOverlay)'), shown);
     }
     function openWhenReady(){
         var since = Date.now();
@@ -455,45 +273,6 @@ document.addEventListener("DOMContentLoaded", function(){
     }
 
 });
-const toggleBtn = document.getElementById("afToggleBtn");
-const panel = document.querySelector(".af-fixed-panel");
-
-if (toggleBtn && panel) {
-
-    /* OPEN PANEL */
-
-    toggleBtn.addEventListener("click", function () {
-
-        panel.classList.add("active");
-
-        /* HIDE BUTTON */
-
-        toggleBtn.classList.add("hide");
-
-    });
-
-
-    /* CLICK OUTSIDE TO CLOSE */
-
-    document.addEventListener("click", function (e) {
-
-        if (
-            panel.classList.contains("active") &&
-            !panel.contains(e.target) &&
-            !toggleBtn.contains(e.target)
-        ) {
-
-            panel.classList.remove("active");
-
-            /* SHOW BUTTON AGAIN */
-
-            toggleBtn.classList.remove("hide");
-
-        }
-
-    });
-
-}
 </script>
 
 <?php

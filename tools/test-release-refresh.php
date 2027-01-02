@@ -27,13 +27,17 @@ require __DIR__ . '/../inc/release-refresh.php';
 $ok = 0; $bad = 0; function t($n, $c) { global $ok, $bad; if ($c) { $ok++; } else { $bad++; echo "FAIL $n\n"; } }
 function tick() { global $T, $P, $W; $P = $W = array(); foreach ($T as $f) $f(); }
 tick(); t('first sight of a release only notes it', !$P && !$W);
-tick(); t('home is dropped first', $P[0] === 'https://s/'); t('four renewed and 25 dropped', count($P) === 29); t('nothing requested yet', !$W);
+tick(); t('home is dropped first', $P[0] === 'https://s/'); t('four renewed and 50 dropped', count($P) === 54); t('nothing requested yet', !$W);
 $first = array_slice($P, 0, 4); $one = $P; $all = $P;
-tick(); t('the same again on the next tick', !array_diff($one, $P)); t('not requested before the second drop', !$W); $all = array_merge($all, $P);
+tick(); t('the first four again on the next tick', !array_diff($first, $P)); t('not requested before the second drop', !$W); $all = array_merge($all, $P);
 tick(); t('then the pages are requested', $W === $first); t('products are never requested', !preg_grep('~p=10\d\d~', $W)); $all = array_merge($all, $P);
 for ($i = 0; $i < 6; $i++) { tick(); $all = array_merge($all, $P); }
 $n = array_count_values($all); $all = array_keys($n);
-t('everything twice, nothing three times', array_unique(array_values($n)) === array(2) && count($n) === 3 + 2 + 3 + 1 + 6 + 60);
+t('everything at least twice', min($n) === 2 && count($n) === 3 + 2 + 3 + 1 + 6 + 60);
+t('only the ordinary pages a third time', array_keys($n, 3) === array('https://s/?p=20', 'https://s/?p=21') && max($n) === 3);
+$l = range(0, 699); $m = af_rr_spread($l); $worst = 0;
+foreach (array_chunk($l, 50) as $x) foreach (array_chunk($m, 50) as $y) $worst = max($worst, count(array_intersect($x, $y)));
+t('the second order holds everything, and two lost ticks share at most 4', array_sum($m) === array_sum($l) && count(array_unique($m)) === 700 && $worst <= 4);
 t('ordinary pages before the categories', array_slice($all, 0, 4) === array('https://s/', 'https://s/shop/', 'https://s/?p=20', 'https://s/?p=21'));
 t('the smaller categories too', !array_diff(array('https://s/c1/', 'https://s/c2/', 'https://s/c3/', 'https://s/c9/'), $all));
 t('second pages: 60 in the shop, 25 in c2', array_values(preg_grep('~/page/~', $all)) === array('https://s/shop/page/2/', 'https://s/shop/page/3/', 'https://s/shop/page/4/', 'https://s/shop/page/5/', 'https://s/c2/page/2/', 'https://s/c2/page/3/'));

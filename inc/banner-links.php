@@ -14,8 +14,8 @@ add_action('wp_footer', function() {
     $term = get_term_by('slug', 'direct-from-artists', 'product_cat');
     $dest = $term ? get_term_link($term) : home_url('/product-category/direct-from-artists/');
     if (is_wp_error($dest)) $dest = home_url('/product-category/direct-from-artists/');
-    // No artworks in it yet: the artists' own page, not an empty category.
-    if (function_exists('af_term_has_products') && !af_term_has_products($term)) $dest = home_url('/artists/');
+    // No artworks yet: the banner is hidden, see inc/artists-page.php.
+    if (function_exists('af_artists_ready') && !af_artists_ready()) return;
     ?>
     <script>
     (function(){

@@ -16,12 +16,16 @@
  *   2. Then two queues side by side. Home, shop, the ordinary pages and the
  *      main categories: four a tick, each requested again on the tick after
  *      its second drop.
- *      Everything else is only dropped, 25 a tick, and rebuilds when somebody
- *      opens it: smaller categories, articles, second pages, products.
+ *      Everything else is only dropped, 50 a tick, and rebuilds when somebody
+ *      opens it: smaller categories, articles, second pages, products. When
+ *      that list is through it runs once more in another order.
  *
- * Every address is dropped on two ticks running. Of the refresh of 30 Dec 2026
- * one whole tick was lost, 4 pages and the 25 products with them: a purge sent
- * from cron waits for the next request to carry it, and that can fail.
+ * Every address is dropped twice, because a whole tick's purge can be lost: of
+ * the refresh of 30 Dec 2026 one was, 4 pages and 25 products. Twice in a row
+ * did not help the products on 31 Dec: 25 of them were lost again, 19 the same.
+ * Whether one address spoils the purge it is sent with, or two ticks failed,
+ * cannot be seen from outside. In another order, an hour later and among other
+ * addresses, either costs at most a few.
  *
  * The first version took its categories from af_warm_urls(), which is a short
  * list on purpose: 34 smaller categories and every /page/2/ kept their old copy.
@@ -49,13 +53,13 @@ function af_rr_stamp($dir) {
  * One tick, as a plain function of what was stored.
  *
  * $state: seen (last hash), done (hash refreshed), main and rest (what is
- *         left), again (dropped once, last tick), warm (dropped twice, to be
- *         requested now).
+ *         left), again (of main, dropped once, last tick), warm (dropped
+ *         twice, to be requested now).
  * $build: returns array(main, rest), called once per release.
  * Returns array(new state, addresses or ids to drop, addresses to request).
  */
 function af_rr_step($state, $stamp, $build) {
-    $s = array_merge(array('seen' => '', 'done' => '', 'main' => array(), 'rest' => array(), 'again' => array(array(), array()), 'warm' => array()), is_array($state) ? $state : array());
+    $s = array_merge(array('seen' => '', 'done' => '', 'main' => array(), 'rest' => array(), 'again' => array(), 'warm' => array()), is_array($state) ? $state : array());
     $warm = $s['warm'];
     $s['warm'] = array();
     if ($s['seen'] !== $stamp) {            // new, or still changing: look again next tick
@@ -64,14 +68,27 @@ function af_rr_step($state, $stamp, $build) {
     }
     unset($s['products']);                  // the name of 'rest' in the first version
     if ($s['done'] !== $stamp) {
-        list($s['main'], $s['rest']) = call_user_func($build);
+        list($s['main'], $rest) = call_user_func($build);
+        $twice = af_rr_spread(array_merge($rest, array_values(array_filter($s['main'], 'is_int'))));
+        // Filled up to whole ticks, so the second round never shares one with the first.
+        $s['rest']  = array_merge(array_pad($rest, (int) ceil(count($rest) / 50) * 50, ''), $twice);
+        $s['again'] = array();
         $s['done'] = $stamp;
     }
-    list($main, $rest) = $s['again'];
-    $s['warm'] = $main;
+    $main = $s['warm'] = $s['again'];
     // taken out before $s is returned, or the lists never get shorter
-    $s['again'] = array(array_splice($s['main'], 0, 4), array_splice($s['rest'], 0, 25));
-    return array($s, array_merge($main, $s['again'][0], $rest, $s['again'][1]), $warm);
+    $s['again'] = array_splice($s['main'], 0, 4);
+    $rest = array_filter(array_splice($s['rest'], 0, 50));
+    return array($s, array_values(array_unique(array_merge($main, $s['again'], $rest), SORT_REGULAR)), $warm);
+}
+
+/** The same list in another order: neighbours end up far apart. */
+function af_rr_spread($list) {
+    $out = array();
+    $n = count($list);
+    $step = max(1, (int) ceil($n / 50));
+    for ($c = 0; $c < $step; $c++) for ($i = $c; $i < $n; $i += $step) $out[] = $list[$i];
+    return $out;
 }
 
 /** The second and later pages of a list, e.g. /shop/page/2/. */

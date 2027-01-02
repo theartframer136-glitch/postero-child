@@ -26,15 +26,16 @@ $page = '<header id="masthead"><nav ><ul id="a" class="hfe-nav-menu">' . $old . 
 $menu = af_menu_resolve(af_menu_plan());
 $new  = af_menu_apply($page, $menu, 'https://x.us/b.pdf');
 
-ok('switched off as delivered', AF_SIMPLE_MENU === false);
-ob_start(); $n = ob_get_level(); $_GET = array(); $hook(); $same = ob_get_level() === $n; ob_end_clean();
-ok('off: does nothing at all', $same);
+ok('switched on', AF_SIMPLE_MENU === true);
 ok('six headings', array_keys($menu) === array('Spiritual Art', 'Wall Art', 'Frames', 'Custom Prints', 'Try It on Your Wall', 'Deals') && $menu['Deals'] === 'https://x.us/c/deals-discounts/');
 ok('a category without products is left out', !isset($menu['Custom Prints']['Gifts']) && strpos($new, 'From Artists') === false);
 $empty = array(); $m2 = af_menu_resolve(af_menu_plan());
 ok('and appears once it has one', isset($m2['Custom Prints']['Gifts'], $m2['Wall Art']['From Artists']));
 ok('both menus are redrawn', substr_count($new, 'Spiritual Art') === 2 && strpos($new, 'Categories') === false && strpos($new, '>Old<') === false);
 ok('lists stay balanced', substr_count($new, '<ul') === substr_count($new, '</ul>') && substr_count($new, '<li') === substr_count($new, '</li>') && substr_count($new, '<div') === substr_count($new, '</div>'));
+$bar  = '<nav class="main-navigation"><div class="primary-navigation"><ul id="z" class="menu">' . $old . '</ul></div></nav>';
+$two  = af_menu_apply(str_replace('<nav class="main-navigation">', $bar . '<nav class="main-navigation">', $page), $menu, '');
+ok('a hidden second desktop menu before it: both are redrawn', substr_count($two, 'Spiritual Art') === 3 && strpos($two, 'Categories') === false && substr_count($two, '<ul') === substr_count($two, '</ul>') && substr_count($two, 'Admin Console') === 1);
 ok('the admin link stays', substr_count($new, 'Admin Console') === 1);
 ok('top bar: login and phone stay, the rest goes', strpos($new, '/login/') && strpos($new, 'tel:12') && !strpos($new, 'a@x.us') && !strpos($new, 'href="/about/"') && !strpos($new, 'social-icons'));
 ok('text elsewhere is left', strpos($new, '<p>About Us</p>') !== false);

@@ -137,7 +137,6 @@ add_action('wp_footer', function() {
       #af-consent .af-ck-opts label{flex-wrap:wrap;gap:2px 8px !important;}
       #af-consent .af-ck-opts small{flex:1 0 100%;margin-left:0;padding-left:28px;box-sizing:border-box;}
     }
-    html.af-ck-open #afToggleBtn{visibility:hidden;}
     </style>
     <script>
     (function(){

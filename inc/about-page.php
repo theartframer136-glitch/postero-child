@@ -35,7 +35,7 @@ add_action('template_redirect', function() {
         if (is_wp_error($link)) continue;
         // A category with no products is a dead end: the card leads to where the same thing is, until it has some.
         if (function_exists('af_term_has_products') && !af_term_has_products($t)) {
-            $else = array('framed-canvases' => '/product-category/digital-canvas-prints/', 'direct-from-artists' => '/artists/');
+            $else = array('framed-canvases' => '/product-category/digital-canvas-prints/');
             if (!isset($else[$slug])) continue;
             $link = home_url($else[$slug]);
         }
@@ -56,8 +56,8 @@ add_action('template_redirect', function() {
 
       <div class="af-about-stats">
         <div><strong><?php echo (int) $products; ?>+</strong><span>artworks in the collection</span></div>
-        <div><strong><?php echo max(1, (int) $artists); ?></strong><span>artists represented</span></div>
-        <div><strong><?php echo (int) $sizes; ?></strong><span>sizes, up to 6 ft</span></div>
+        <?php if (!function_exists('af_artists_ready') || af_artists_ready()): ?><div><strong><?php echo max(1, (int) $artists); ?></strong><span>artists represented</span></div>
+        <?php endif; ?>        <div><strong><?php echo (int) $sizes; ?></strong><span>sizes, up to 6 ft</span></div>
         <div><strong>4</strong><span>frame styles &amp; finishes</span></div>
       </div>
 
