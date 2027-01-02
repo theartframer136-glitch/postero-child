@@ -38,6 +38,9 @@ add_action('wp_footer', function () {
       /* the cookie notice is answered first */
       html.af-ck-open body .af-quickpanel{visibility:hidden;}
     }
+    /* The button's layer is above the whole header, so it lay over the last links
+       of the open phone menu. It is back when the menu closes. */
+    html body:has(.hfe-flyout-show) .af-quickpanel{visibility:hidden;}
     </style>
     <?php
 }, 21);
